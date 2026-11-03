@@ -11,14 +11,14 @@ User authorizes MT/DMT repository writes and canonical build outputs; temporary 
 ## Verified preparation checkpoint
 
 - Windows PowerShell 5.1 source regressions: 137 checks passed on the baseline; **139 checks passed** after adding real public 4.1.2 MSI identity validation against the 4.1.3 preparation source. Task/preference mutations in the regression suite are mocked or isolated fixtures; no installed task/consent or maintenance changed.
-- Foundation baseline: **0 errors / 0 warnings**. This is a source check, not an installation result.
+- Foundation baseline and 4.1.3 preparation source: **0 errors / 0 warnings**. These are source checks, not installation results.
 - Tests used a tracked-source copy under C:\Temp, with TEMP/TMP redirected there; disposable test fixtures were removed by the suite. Pre-existing untracked Dell/Lenovo diagnostics are preserved separately, excluded from the release changes and excluded by the canonical runtime package lists.
 - Existing native launcher is unchanged from public 4.1.2, SHA-256 `23433D08EDB7B08D29386BC8A7A35E083AB48A13357E0197DA1DA88CE9B89234`, with valid Authenticode signer `B5228D5E9A1CB84C10838146C10CA6C490C1A571`. The canonical ZIP procedure supports reusing it with `-UseExistingLauncher`; reusing these identical signed bytes does not imply a fresh launcher signature.
 - Version-bearing runtime/config/read-me/about/changelog/detection sources are being aligned to 4.1.3. Source detection metadata is not deployment of the live stable API.
 
 ## Gates still open — do not publish yet
 
-- Current hosting-source archive: the Downloads software.tgz/api.tgz inspected on 3 November are dated 16 October and identify 4.1.1, sequence 5. They cannot establish the current deployed 4.1.2 source gate. Await current files and compare the complete IT/EN material before freezing packages.
+- Current hosting-source review completed: user supplied new Downloads software.zip/api.zip on 3 November. They identify deployed 4.1.2, authenticated sequence 7; eighteen relevant MT/index pages reviewed and prepared for 4.1.3, including simplified G/P and corrected power/network defaults. Unrelated project files remain byte-identical. Old TGZ inputs identify 4.1.1 and were not used as current evidence. Final website checksum fields/API artifacts await the verified candidate; no website deployment or gate waiver applied.
 - Current restorable Hyper-V checkpoint: user is creating one; await completion before real installer/application tests.
 - Final MSI/ZIP packaging, final signatures/catalogs and candidate metadata, immutable artifact inventory and hashes.
 - Mandatory real VM gate: fresh MSI and fresh ZIP; upgrade from public 4.1.2 for MSI/ZIP; startup/SelfTest, version/hash and preservation checks; relevant failure/recovery and cleanup. Preserve configuration, exceptions, opt-in, logs/reports, InventoryShare and task XML. No maintenance or automatic reboot. Use Windows PowerShell 5.1.
