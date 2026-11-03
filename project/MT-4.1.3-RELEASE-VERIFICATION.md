@@ -1,0 +1,42 @@
+# MT 4.1.3 — final signed package VM verification
+
+## Result — 3 November 2026
+
+Executed on the checkpoint-backed authorized Windows 11 Pro VM, build 26200.9711, Windows PowerShell 5.1.26100.9711. Final package source: `2ef8b267b8e95a2983c916704ac7afc3769e4f02`. Source regressions: 139 passed; Foundation: zero errors/warnings. Package signatures, RFC 3161 timestamps, Certum signer identity and catalog coverage verified before installation. The unchanged signed launcher from 4.1.2 was reused; MSI and catalogs were newly signed.
+
+- Fresh final MSI install and uninstall: native codes 0; packaged SelfTest 0, zero errors/warnings.
+- Public MSI 4.1.2 restored, then production preparation/application path upgraded to final 4.1.3: native code 0, installed identity/version and payload verified, SelfTest 0. All five native installer operations returned 0.
+- Public ZIP 4.1.2 upgraded to final 4.1.3: payload verified, SelfTest 0. Independent fresh final ZIP deployment/catalog verification and SelfTest also passed with 0.
+- Actual locked-file ZIP failure blocked continuation; recovery verified the previous bytes. Modified script rejected by the signed catalog without executing it. Verified resume consumed once; replay rejected for MSI and ZIP; payload work cleaned.
+- Settings, INI, existing logs/reports, protected consent bytes/ACL, InventoryShare and original task XML preserved. A temporary canonical MSI task without triggers proved XML preservation and was removed. No maintenance and no automatic reboot; boot time unchanged.
+- The machine exception file was absent before and after. This does not prove preservation of the historical eight-entry file.
+
+The final signed metadata (sequence 8) and exact package files were supplied by a local allowlisted transport fixture. Production signature, publisher, hash, catalog, version and MSI identity checks were retained; the stable feed was not deployed. These results do not establish Windows 10, corporate GPO/SMB, OEM updates or live selective Winget execution for 4.1.3.
+
+## Commands and harness boundaries
+
+Canonical packaging: `packaging/msi/Build-MSI.ps1 -Version 4.1.3`, `tools/create-release.ps1 -Version 4.1.3 -UseExistingLauncher`; signing with existing SignTool `/fd SHA256 /tr http://time.certum.pl /td SHA256`; catalog/metadata via `tools/New-MTUpdateMetadata.ps1`, sequence 8. Candidate test harness ran in elevated Windows PowerShell 5.1 with `-NoProfile -NonInteractive -ExecutionPolicy Bypass`, importing the exact packaged trust/application functions and invoking native `msiexec /qn /norestart REBOOT=ReallySuppress`. Packaged startup check: `app/MaintenanceToolkit.ps1 -SelfTest -Language en-US`; upgrade resume also exercised `-ResumeTransaction`.
+
+The first bootstrap failed before copying payload or changing installation because Windows PowerShell 5.1 returned the JSON array as a single pipeline object. The harness enumeration was corrected; packages were unchanged. Passing run: 10:07:33–10:09:02 Europe/Rome. No product fix or rebuild followed the passing gate.
+
+## Frozen artifacts
+
+| Artifact | SHA-256 |
+|---|---|
+| MSI | 3AD22E0D13BEB860966B44360CE0076C5043E8EE9887202C5100628C7A47A0F5 |
+| ZIP | D71ED50EB7A88068F00392B644F6FA084D9397B2CD0F94B79DB39AA0D05F65EE |
+| ZIP payload catalog | E31AF4B0ADBC75A66C599A24AC515627F7B0CA82220D11482CAF95EA05D8B790 |
+| update-v1.json | F7E153426199E214B26A7036213B719760E2FC21AD6F27446A8D12869A54A7EE |
+| update-v1.cat | 642AD0C3C9DD0719EB8823BA5BF4454DA6378036494F4B455632BD0AE8C667D7 |
+
+Detailed anonymized checks, native codes, sizes and paths are in the release verification JSON. Publish these exact bytes; do not rebuild or re-sign. GitHub publication, public download hash verification and website deployment remain separate pending gates.
+
+## Cleanup
+
+Removed after successful fresh ZIP verification: `C:\MT-413-ZipPilot`, its dedicated protected state `C:\ProgramData\Kraugh\MaintenanceToolkit\self-update\F3220BE81832531930265A85`, and the uninstalled fresh-MSI fixture under `C:\Temp\MaintenanceToolkit-413-20261103-092828\pilot-elevated-r02\fresh-msi`. No sibling ZIP backup/next payload remains. The temporary `\Kraugh\Maintenance Toolkit - MSI Managed` task was removed. The operational MSI remains installed at 4.1.3 with original preferences and task.
+
+Other phase work stays only while needed for final publication/web preparation; remove it after preserving these results. Published 4.1.2 assets are unchanged. Do not delete operational state or unrelated data.
+
+## Italiano
+
+Prove reali MSI/ZIP 4.1.3 superate sulla VM Windows 11 indicata: installazione pulita, upgrade da 4.1.2, autotest senza errori/avvisi, recupero ZIP e conservazione dei dati verificati. Nessuna manutenzione o riavvio. Cartella ZIP autorizzata, relativo stato e fixture MSI pulita rimossi. Limiti: nessuna nuova prova Windows 10, GPO reale, OEM o Winget selettivo; il file eccezioni era assente. Pubblicare soltanto gli stessi pacchetti verificati; pubblicazione e hosting non sono ancora completati.
