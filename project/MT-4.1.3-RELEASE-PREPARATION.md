@@ -1,0 +1,30 @@
+# MT 4.1.3 — release preparation
+
+## Scope / Ambito
+
+On 3 November 2026 the user authorized a new patch release, at least 4.1.3, packaging the already committed G/P simplification before completing OEM work. Latest public release checked: v4.1.2. Source baseline: `bfec482`, with G/P implementation in `7f79830`. No new OEM implementation, firmware policy, DMT contract, stable-feed deployment or change to published 4.1.2 bytes is part of this patch preparation.
+
+G asks one localized Yes/No question. P create/modify asks execution mode, frequency and required times/weekdays; full maintenance is the Enter default. Missed runs, battery and network conditions are enabled without the previous questionnaire; existing JSON destinations remain. G/P stay hidden for GPO management and typed hidden commands are rejected. Policy, explicit ownership, safe paths and foreign-task safeguards remain; task removal still requires confirmation.
+
+User authorizes MT/DMT repository writes and canonical build outputs; temporary files must remain in `C:\Temp`. Downloads and unused C:\Temp work files are to be cleaned at phase completion after preserving required evidence. No corporate identifiers or private snapshots belong in public reports.
+
+## Verified preparation checkpoint
+
+- Windows PowerShell 5.1 source regressions: 137 checks passed on the baseline; **139 checks passed** after adding real public 4.1.2 MSI identity validation against the 4.1.3 preparation source. Task/preference mutations in the regression suite are mocked or isolated fixtures; no installed task/consent or maintenance changed.
+- Foundation baseline: **0 errors / 0 warnings**. This is a source check, not an installation result.
+- Tests used a tracked-source copy under C:\Temp, with TEMP/TMP redirected there; disposable test fixtures were removed by the suite. Pre-existing untracked Dell/Lenovo diagnostics are preserved separately, excluded from the release changes and excluded by the canonical runtime package lists.
+- Existing native launcher is unchanged from public 4.1.2, SHA-256 `23433D08EDB7B08D29386BC8A7A35E083AB48A13357E0197DA1DA88CE9B89234`, with valid Authenticode signer `B5228D5E9A1CB84C10838146C10CA6C490C1A571`. The canonical ZIP procedure supports reusing it with `-UseExistingLauncher`; reusing these identical signed bytes does not imply a fresh launcher signature.
+- Version-bearing runtime/config/read-me/about/changelog/detection sources are being aligned to 4.1.3. Source detection metadata is not deployment of the live stable API.
+
+## Gates still open — do not publish yet
+
+- Current hosting-source archive: the Downloads software.tgz/api.tgz inspected on 3 November are dated 16 October and identify 4.1.1, sequence 5. They cannot establish the current deployed 4.1.2 source gate. Await current files and compare the complete IT/EN material before freezing packages.
+- Current restorable Hyper-V checkpoint: user is creating one; await completion before real installer/application tests.
+- Final MSI/ZIP packaging, final signatures/catalogs and candidate metadata, immutable artifact inventory and hashes.
+- Mandatory real VM gate: fresh MSI and fresh ZIP; upgrade from public 4.1.2 for MSI/ZIP; startup/SelfTest, version/hash and preservation checks; relevant failure/recovery and cleanup. Preserve configuration, exceptions, opt-in, logs/reports, InventoryShare and task XML. No maintenance or automatic reboot. Use Windows PowerShell 5.1.
+- Source and publication review: only the release files committed; no unrelated diagnostic work included. Publish the exact verified package bytes, verify downloaded public assets and prepare the complete website ZIP. Website upload remains a separate action unless explicitly authorized.
+- Europe/Rome publication window: the 16 October waiver was session/date-specific. On 3 November the 09:27 preparation checkpoint was within the prohibited workday interval. Check the actual time immediately before any publication; no generic release authorization overrides the schedule rule.
+
+## Italiano
+
+Release autorizzata per distribuire le semplificazioni G/P già presenti nei sorgenti, con nuovo numero 4.1.3 e pacchetti precedenti immutati. Le prove sorgente passano, ma firma, pacchetti finali, installazioni MSI/ZIP e confronto con sorgenti hosting attuali restano gate obbligatori. Nessun risultato del pilota 4.1.2 o della sonda Lenovo viene attribuito alla 4.1.3. Completare e documentare i gate prima di pubblicare; poi riprendere OEM come fase distinta.

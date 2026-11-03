@@ -1,3 +1,13 @@
+## 4.1.3 — 2026-11-03
+
+- G asks one localized Yes/No question to enable or disable protected standalone automatic-update consent. Returning to G changes the choice; invalid answers leave it unchanged.
+- P create/modify asks only execution mode, frequency and required times/weekdays. Enter defaults to full maintenance; missed-run recovery, battery execution and network availability are enabled without redundant confirmations. Existing JSON report destinations are preserved.
+- G/P are hidden for GPO-managed installations and typed hidden commands remain blocked. Standalone ownership, machine-policy and foreign-task checks remain enforced; removal still requires confirmation.
+- Italian task inspection label is “Vedi attività impostate”. Runtime has seven selectable languages with the existing partial translations and English fallback.
+- This patch packages the previously committed G/P simplification. OEM providers, BIOS policy and automatic reboot behaviour are unchanged; Lenovo integration is not included.
+
+Italiano: G usa una sola domanda Sì/No; P richiede soltanto modalità, frequenza e orari/giorni indispensabili. Restano le protezioni GPO e dei task estranei, la conservazione delle destinazioni JSON esistenti e la conferma per rimuovere un task. Nessuna nuova funzionalità OEM o modifica ai pacchetti precedenti.
+
 ## 4.1.2 — 2026-10-16
 
 - Ignore malformed uninstall locations belonging to unrelated applications under Windows PowerShell 5.1; malformed MT registrations remain blocked. This fixes MSI/ZIP classification before update preparation.

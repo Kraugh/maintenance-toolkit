@@ -1,5 +1,9 @@
 > Current release: **4.1.2 published on GitHub on 16 October 2026 at 09:43:40 Europe/Rome**, exact final R02 packages tested on the VM before publication. User website/API upload verified at 09:53: eighteen pages and three API files byte-matched, detection 4.1.2, authenticated sequence 7 and metadata-linked GitHub package trust passed with the packaged production downloader. [Final verification](MT-4.1.2-RELEASE-VERIFICATION.md). Previous public assets unchanged. Sections below preserve historical checkpoints.
 
+## Current local preparation — 4.1.3, 3 November 2026
+
+The user selected packaging the existing G/P simplification as the next patch before completing OEM work. Source regressions (139, including real MSI identity) passed; source Foundation baseline is zero errors/warnings. Final package signature/installation and current hosting-source gates remain open: **4.1.3 is not published**. [Preparation and remaining gates](MT-4.1.3-RELEASE-PREPARATION.md). Public 4.1.2 and its artifacts remain unchanged. OEM/Lenovo and DMT firmware warnings require their own implementation and validation phase.
+
 ## Final 4.1.2 R02 — 16 October 2026
 
 Corrected R02 supersedes unpublished R01 below: package documentation, runtime stable channel and local detection manifest identify 4.1.2 consistently. New signatures/catalogs and authenticated metadata sequence 7 verified; final MSI/ZIP matrix repeated before publication (fresh MSI, upgrades from public 4.0.6/4.1.1, recovery and preservation). Fresh hosting sources supplied at 09:36 reviewed; complete IT/EN web ZIP prepared and deployed by the user. [Final hashes, results and limitations](MT-4.1.2-RELEASE-VERIFICATION.md). Published under the explicit session time-window waiver; public GitHub and live website/API verification passed.

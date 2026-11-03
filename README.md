@@ -7,9 +7,9 @@
 Maintenance Toolkit is a free and open-source PowerShell toolkit for Windows
 maintenance, diagnostics and technical reporting.
 
-**Release package:** 4.1.2. Publication status and downloads: [GitHub Releases](https://github.com/Kraugh/maintenance-toolkit/releases).
+**Release package:** 4.1.3. Publication status and downloads: [GitHub Releases](https://github.com/Kraugh/maintenance-toolkit/releases).
 
-Package date: 16 October 2026. The website update manifest is deployed separately; GitHub Releases is authoritative for the downloadable version.
+Package date: 3 November 2026. The website update manifest is deployed separately; GitHub Releases is authoritative for the downloadable version.
 
 Version 4.0.6 adds machine-local Winget exceptions, inheriting SYSTEM Winget discovery and final Dell outcome verification from 4.0.5. Guarded Dell/HP OEM updates, verified restore points, advisory-only NVIDIA checks and no automatic restart remain in place.
 
@@ -17,6 +17,10 @@ Maintenance Toolkit 4.0 introduces a multilingual application core, integrated
 Network Diagnostics, automatic health rules, Advanced VPN Diagnostics,
 technical network reports, a native Windows launcher and Authenticode code
 signing, while retaining the validated maintenance modules from the 3.7.x line.
+
+## 4.1.3 simpler automatic updates and scheduling
+
+G asks one Yes/No question; return to G to change the choice. P create/modify asks only mode, frequency and necessary times/weekdays, with full maintenance as the default. Missed-run recovery, battery execution and network availability are enabled without further questions; an existing JSON destination is preserved. G/P are hidden under GPO management, and policy/ownership protections remain enforced. Task removal still requires confirmation. This patch does not add Lenovo OEM support or change BIOS/reboot policy.
 
 ## 4.1.2 installation detection fix
 

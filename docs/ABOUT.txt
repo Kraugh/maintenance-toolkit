@@ -1,17 +1,17 @@
-MAINTENANCE TOOLKIT 4.0
+MAINTENANCE TOOLKIT 4.1.3
 =======================
 
 Strumento gratuito e open source per la manutenzione, la diagnostica
 e il reporting tecnico dei sistemi Microsoft Windows.
 
 Versione del pacchetto:
-    4.1.2
+    4.1.3
 
 Versione runtime:
-    4.1.2
+    4.1.3
 
 Data del pacchetto:
-    16 ottobre 2026
+    3 novembre 2026
 
 Autore:
     Luca Miselli

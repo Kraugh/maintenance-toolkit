@@ -1,5 +1,11 @@
 # Architectural Decisions
 
+## 2026-11-03 — Package G/P simplification before OEM expansion
+
+The user authorizes the next public patch, numbered at least 4.1.3, to package the existing G/P simplification before completing the multi-vendor OEM/DMT work. This supersedes the October instruction to leave these UI changes unpackaged until a later release; it does not authorize skipping the final signed MSI/ZIP VM installation gate or replacing published bytes. Canonical build procedures/outputs remain; unused temporary work belongs in C:\Temp and is cleaned at phase completion. Repository writes and canonical build outputs are explicitly authorized for MT/DMT. Existing native launcher bytes may be reused through the canonical `-UseExistingLauncher` procedure when source and signature provenance match. Current website sources and a restorable VM checkpoint remain required. Publication time restrictions apply; the old 16 October waiver is not a new general waiver.
+
+Subsequent OEM goal is automatic eligible driver/application updates behind verified restore-point protection, with BIOS/firmware detection and DMT warnings; it is not implemented or certified by this patch. The Lenovo experiment exposed effective INSTALL/scheduler behavior despite an intended LIST request, so that diagnostic path must not be promoted into an updater without a separate verified provider decision and hardware pilot.
+
 This document records important architectural, organizational and editorial
 decisions taken during the development of Maintenance Toolkit.
 
