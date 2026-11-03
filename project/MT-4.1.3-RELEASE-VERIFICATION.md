@@ -47,3 +47,11 @@ Published 2026-03-11 13:42:23 +01:00 under the user's explicit 3 November sessio
 Current hosting inputs reviewed before packaging: software.zip SHA-256 736977591918263F1F10DB54463ACF261D94994DCDE1472E95CE728FE619E226; api.zip SHA-256 C1D77EB185FEFB1AB3D6673803A88793FE65042B9C755203E8E65E3B58B43177. Eighteen MT/index pages updated; unrelated project pages unchanged; all 83 web bundle files checked after compression, no missing relative links. Website/API upload and live verification await the user's upload; GitHub publication alone does not establish deployed hosting alignment.
 
 [Release and recoverable artifacts](https://github.com/Kraugh/maintenance-toolkit/releases/tag/v4.1.3).
+
+## End-of-phase cleanup — 3 November, 14:43 Europe/Rome
+
+Removed the full C:\Temp\MaintenanceToolkit-413-20261103-092828 work tree, including input/extracted copies, native logs, private snapshots, scripts, hosting staging and duplicate downloads; removed C:\Temp\MaintenanceToolkit-current-413.txt. Sufficient anonymized results and all distributed bytes are recoverable from GitHub. Removed the new 4.1.3 WiX PDB and redundant generic checksum. Final packages/catalogs, named MSI/ZIP checksums, authenticated metadata and full web ZIP remain unchanged.
+
+The user's explicit Downloads cleanup removed 20 immediate entries and their contents; only Windows desktop.ini remains. The elevated cleanup reported no failed targets. The authorized ZIP root and dedicated state had already been removed.
+
+Retained for the open OEM phase: C:\Temp\MaintenanceToolkit-Lenovo-Evidenze-20261103-091937.zip, C:\Temp\MaintenanceToolkit-Lenovo-ListReview-20261103-091913.md, C:\Temp\MT-Lenovo-ReadVisibleList-20261103.ps1. Retained unrelated C:\Temp\wetransfer_cd-con-rm_2026-10-26_1624 because its disposal was not verified. Older repository output and previously blocked targets were not retried. Operational MSI configuration/tasks remain intact. Automatic approval review blocked a subsequent compound command including removal of launcher/build/MaintenanceToolkit-413-cleanup.json; the local cleanup ledger remains, with no deletion bypass attempted.
