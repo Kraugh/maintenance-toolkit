@@ -1,10 +1,12 @@
+> Current public release: **4.1.3**, published 3 November 2026 at 14:42:23 Europe/Rome after final signed MSI/ZIP VM acceptance. All nine public asset hashes verified. Website/API upload remains pending; [release evidence](MT-4.1.3-RELEASE-VERIFICATION.md). The 4.1.2 sections below are historical.
+
 > Current release: **4.1.2 published on GitHub on 16 October 2026 at 09:43:40 Europe/Rome**, exact final R02 packages tested on the VM before publication. User website/API upload verified at 09:53: eighteen pages and three API files byte-matched, detection 4.1.2, authenticated sequence 7 and metadata-linked GitHub package trust passed with the packaged production downloader. [Final verification](MT-4.1.2-RELEASE-VERIFICATION.md). Previous public assets unchanged. Sections below preserve historical checkpoints.
 
 - [x] 3 November 2026: final signed 4.1.3 fresh MSI/ZIP and upgrades from public 4.1.2 passed on the authorized Windows 11 VM; preservation/recovery/resume checks passed, test ZIP root/state removed. [Exact evidence and limits](MT-4.1.3-RELEASE-VERIFICATION.md). Publication and public hosting verification remain pending.
 
 ## Current local preparation — 4.1.3, 3 November 2026
 
-The user selected packaging the existing G/P simplification as the next patch before completing OEM work. Source regressions (139, including real MSI identity) passed; source Foundation baseline is zero errors/warnings. Final signed MSI/ZIP installation gates and current hosting-source review passed; GitHub publication and public hosting verification remain pending: **4.1.3 is not published**. [Preparation and remaining gates](MT-4.1.3-RELEASE-PREPARATION.md). Public 4.1.2 and its artifacts remain unchanged. OEM/Lenovo and DMT firmware warnings require their own implementation and validation phase.
+The user selected packaging the existing G/P simplification as the next patch before completing OEM work. Source regressions (139, including real MSI identity) passed; source Foundation baseline is zero errors/warnings. Final signed MSI/ZIP installation gates and current hosting-source review passed; GitHub publication and public download verification passed; website upload/live verification remain pending: **4.1.3 is published; site upload pending**. [Preparation and remaining gates](MT-4.1.3-RELEASE-PREPARATION.md). Public 4.1.2 and its artifacts remain unchanged. OEM/Lenovo and DMT firmware warnings require their own implementation and validation phase.
 
 ## Final 4.1.2 R02 — 16 October 2026
 

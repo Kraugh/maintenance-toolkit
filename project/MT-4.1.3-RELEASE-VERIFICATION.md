@@ -40,3 +40,10 @@ Other phase work stays only while needed for final publication/web preparation; 
 ## Italiano
 
 Prove reali MSI/ZIP 4.1.3 superate sulla VM Windows 11 indicata: installazione pulita, upgrade da 4.1.2, autotest senza errori/avvisi, recupero ZIP e conservazione dei dati verificati. Nessuna manutenzione o riavvio. Cartella ZIP autorizzata, relativo stato e fixture MSI pulita rimossi. Limiti: nessuna nuova prova Windows 10, GPO reale, OEM o Winget selettivo; il file eccezioni era assente. Pubblicare soltanto gli stessi pacchetti verificati; pubblicazione e hosting non sono ancora completati.
+## GitHub publication / Pubblicazione
+
+Published 2026-03-11 13:42:23 +01:00 under the user's explicit 3 November session waiver of publication windows. Release/tag source: b0003f85579d1814e23b24ba4b00b9ed8a30def0; runtime/package source remains 2ef8b267b8e95a2983c916704ac7afc3769e4f02. All nine public assets downloaded and SHA-256 matched against the approved local inventory, including the complete website upload ZIP (SHA-256 63FAA305268B159A370361AC81EEAD7DEF028BE89DED8DA30E34167D2504D529). No rebuild or re-sign after VM acceptance.
+
+Current hosting inputs reviewed before packaging: software.zip SHA-256 736977591918263F1F10DB54463ACF261D94994DCDE1472E95CE728FE619E226; api.zip SHA-256 C1D77EB185FEFB1AB3D6673803A88793FE65042B9C755203E8E65E3B58B43177. Eighteen MT/index pages updated; unrelated project pages unchanged; all 83 web bundle files checked after compression, no missing relative links. Website/API upload and live verification await the user's upload; GitHub publication alone does not establish deployed hosting alignment.
+
+[Release and recoverable artifacts](https://github.com/Kraugh/maintenance-toolkit/releases/tag/v4.1.3).
