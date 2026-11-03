@@ -63,3 +63,5 @@ After the user reported upload, all eighteen relevant public IT/EN pages and all
 The preliminary verification harness queried the nonexistent detection property Version instead of latest_version; all three API byte comparisons had already passed. Corrected only the harness, then completed the independent passing Windows PowerShell 5.1 run. A prior publication-report date formatting error was corrected above; actual GitHub publication remains 3 November at 14:42:23 Europe/Rome. Package/manifest bytes are unchanged.
 
 Hosting-check work directory: C:\Temp\MaintenanceToolkit-413-Hosting-20261103-145200; pointer: C:\Temp\MaintenanceToolkit-current-hosting.txt. These copies are disposable after this record is committed.
+
+Cleanup attempt after pushing evidence was rejected by automatic approval review (blocked by policy). No deletion bypass attempted: C:\Temp\MaintenanceToolkit-413-Hosting-20261103-145200 and C:\Temp\MaintenanceToolkit-current-hosting.txt remain disposable and contain only this hosting check's copies/script/results.
