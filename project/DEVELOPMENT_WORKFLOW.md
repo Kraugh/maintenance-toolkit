@@ -174,6 +174,8 @@ Before publishing:
 
 ## User-interface principles
 
+Approved target for MT 4.1.4: every operation exceeding five seconds, including internal PowerShell/COM waits, must expose its current phase, available details and refreshed elapsed time. This is an implementation/acceptance requirement, not a claim that public 4.1.3 already provides full coverage. Keep headless execution non-interactive with useful bounded log status. When no new detail arrives, show its age without claiming progress or a hang; during installation explain that MT must not be closed and the computer must not be rebooted. Do not introduce extra confirmation prompts.
+
 For long-running operations:
 
 - always show elapsed time;

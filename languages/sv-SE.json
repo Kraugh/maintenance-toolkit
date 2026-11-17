@@ -469,5 +469,10 @@
   "MT41_TASK_MISSED_PROMPT": "Kör efter missad start? Retur=Ja, NO=Nej",
   "MT41_TASK_BATTERY_PROMPT": "Tillåt batteridrift? YES=Ja, Retur=Nej",
   "MT41_TASK_NETWORK_PROMPT": "Kräv nätverk? YES=Ja, Retur=Nej (verifierar inte UNC-åtkomst)",
-  "MT41_TASK_CONDITIONS": "Villkor: kör missad start={0}; batteri={1}; kräv nätverk={2}"
+  "MT41_TASK_CONDITIONS": "Villkor: kör missad start={0}; batteri={1}; kräv nätverk={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: checking available updates",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: no applicable updates.",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} update(s) need review. Installation is disabled for this pilot.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo scan incomplete; see the report. No installation attempted.",
+  "OEM_LENOVO_FAILED": "Lenovo detection failed: {0}"
 }

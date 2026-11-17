@@ -1,8 +1,30 @@
 > Current public release: **4.1.3**, published 3 November 2026 at 14:42:23 Europe/Rome after final signed MSI/ZIP VM acceptance. All nine public asset hashes verified. Website/API upload verified on 3 November at 14:53 Europe/Rome: eighteen pages and three API files byte-matched; production downloader/trust checks passed; [release evidence](MT-4.1.3-RELEASE-VERIFICATION.md). The 4.1.2 sections below are historical.
 
+## Prossima release pianificata — 4.1.4 (17 novembre 2026)
+
+Stato: **requisiti approvati, sviluppo e validazione da completare**. [Piano](MT-4.1.4-PLAN.md), [decisioni](decisions.md#2026-11-17--mt-414-oem-manuale-e-avanzamento), [revisione issue](ISSUE-REVIEW-20261117.md). La stabile resta 4.1.3; nessun cambio di versione/feed o pacchetto in questa fase.
+
+- [ ] [#5](https://github.com/Kraugh/maintenance-toolkit/issues/5): fase, dettagli e tempo trascorso per ogni operazione oltre 5 secondi; percentuali solo native, spinner e assenza di nuovi dettagli dichiarata, nessuna domanda aggiuntiva.
+- [ ] [#31](https://github.com/Kraugh/maintenance-toolkit/issues/31): escludere tutti i firmware e BIOS dagli automatismi HP/Dell/Lenovo; menu manuale senza conferme ridondanti, protezioni vendor e nessun reboot automatico; avvisi DMT mantenuti.
+- [ ] [#32](https://github.com/Kraugh/maintenance-toolkit/issues/32): servizio DCU disabilitato, istanza occupata e codici nativi console diagnosticati correttamente, senza riparazioni automatiche della policy.
+- [ ] [#33](https://github.com/Kraugh/maintenance-toolkit/issues/33): correggere errore FullName nel catch della pulizia TEMP e continuare con WARN/dettagli sui file non eliminabili.
+- [ ] [#34](https://github.com/Kraugh/maintenance-toolkit/issues/34): indagine e correzione percorsi report HPIA/quoting; integrare il report della chat sugli HP domestici, senza considerare provata la causa o una dipendenza dal dominio.
+- [ ] [#35](https://github.com/Kraugh/maintenance-toolkit/issues/35): completare applicazione driver/app Lenovo e postcheck dopo le prove di rilevazione/ripristino già riuscite; definire l'eccezione operativa vendor necessaria prima della prova reale.
+- [ ] Localizzazione, documentazione IT/EN e sito allineati; regressioni e prove hardware autorizzate; candidato finale firmato con gate MSI/ZIP VM prima di una futura pubblicazione autorizzata degli stessi byte.
+
+La prova Dell interattiva del 12 novembre conferma quattro aggiornamenti dichiarati installati da DCU e postscan vuoto, ma include firmware SSD: non valida il nuovo filtro e non chiude #29. Nessuna delle 15 issue preesistenti viene chiusa dalla revisione del 17 novembre. Milestone [4.1.4](https://github.com/Kraugh/maintenance-toolkit/milestone/2): soltanto i sei lavori esplicitamente selezionati sopra; #25/#29 restano ambiti più ampi.
+
+
+- 4 November: official Lenovo provider detection under SYSTEM passed on the user-operated ThinkPad; actual BIOS/ME findings are recognized by DMT reader. Native restore-point creation/verification also passed under SYSTEM at 10:16 without frequency override. Driver/application installation remains unverified (none pending on the pilot device). [Hardware pilot](MT-OEM-LENOVO-SYSTEM-PILOT-20261104.md).
+
+## Lenovo development — 3 November 2026
+
+Local detection-only provider using approved official Lenovo.Client.Update 1.0.6: 90 Lenovo checks, 139 general regressions and Foundation 0/0; actual DMT reader emits BIOS/ME warnings. The subsequent 4 November SYSTEM detection/restore pilot passed; automatic driver application remains pending. [Validation, single-file probe and limits](MT-OEM-LENOVO-LOCAL-VALIDATION.md). Published 4.1.3 remains unchanged.
+
+
 > Current release: **4.1.2 published on GitHub on 16 October 2026 at 09:43:40 Europe/Rome**, exact final R02 packages tested on the VM before publication. User website/API upload verified at 09:53: eighteen pages and three API files byte-matched, detection 4.1.2, authenticated sequence 7 and metadata-linked GitHub package trust passed with the packaged production downloader. [Final verification](MT-4.1.2-RELEASE-VERIFICATION.md). Previous public assets unchanged. Sections below preserve historical checkpoints.
 
-- [x] 3 November 2026: final signed 4.1.3 fresh MSI/ZIP and upgrades from public 4.1.2 passed on the authorized Windows 11 VM; preservation/recovery/resume checks passed, test ZIP root/state removed. [Exact evidence and limits](MT-4.1.3-RELEASE-VERIFICATION.md). Publication and public hosting verification remain pending.
+- [x] 3 November 2026: final signed 4.1.3 fresh MSI/ZIP and upgrades from public 4.1.2 passed on the authorized Windows 11 VM; preservation/recovery/resume checks passed, test ZIP root/state removed. [Exact evidence and limits](MT-4.1.3-RELEASE-VERIFICATION.md). Publication and public hosting verification subsequently passed; see the current public-release statement above.
 
 ## Current local preparation — 4.1.3, 3 November 2026
 

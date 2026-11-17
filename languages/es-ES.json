@@ -166,5 +166,10 @@
   "MT41_TASK_MISSED_PROMPT": "¿Recuperar inicios omitidos? Intro=Sí, NO=No",
   "MT41_TASK_BATTERY_PROMPT": "¿Permitir con batería? YES=Sí, Intro=No",
   "MT41_TASK_NETWORK_PROMPT": "¿Exigir red disponible? YES=Sí, Intro=No (no verifica acceso UNC)",
-  "MT41_TASK_CONDITIONS": "Condiciones: recuperar inicios={0}; batería={1}; exigir red={2}"
+  "MT41_TASK_CONDITIONS": "Condiciones: recuperar inicios={0}; batería={1}; exigir red={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: buscando actualizaciones",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: no hay actualizaciones aplicables.",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} actualizaciones para revisar. Instalación desactivada en esta prueba.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Análisis Lenovo incompleto; consulte el informe. No se intentó instalar.",
+  "OEM_LENOVO_FAILED": "Error de detección Lenovo: {0}"
 }

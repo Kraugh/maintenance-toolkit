@@ -166,5 +166,10 @@
   "MT41_TASK_MISSED_PROMPT": "Rattraper les démarrages manqués ? Entrée=Oui, NO=Non",
   "MT41_TASK_BATTERY_PROMPT": "Autoriser sur batterie ? YES=Oui, Entrée=Non",
   "MT41_TASK_NETWORK_PROMPT": "Exiger le réseau ? YES=Oui, Entrée=Non (ne vérifie pas l’accès UNC)",
-  "MT41_TASK_CONDITIONS": "Conditions : rattrapage={0} ; batterie={1} ; réseau requis={2}"
+  "MT41_TASK_CONDITIONS": "Conditions : rattrapage={0} ; batterie={1} ; réseau requis={2}",
+  "OEM_LENOVO_SCAN": "Lenovo : recherche des mises à jour",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo : aucune mise à jour applicable.",
+  "OEM_LENOVO_REVIEW": "Lenovo : {0} mises à jour à examiner. Installation désactivée pour cet essai.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Analyse Lenovo incomplète ; consulter le rapport. Aucune installation tentée.",
+  "OEM_LENOVO_FAILED": "Échec de la détection Lenovo : {0}"
 }

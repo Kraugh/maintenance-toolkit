@@ -469,5 +469,10 @@
   "MT41_TASK_MISSED_PROMPT": "Run after a missed start? Enter=Yes, NO=No",
   "MT41_TASK_BATTERY_PROMPT": "Allow running on battery? YES=Yes, Enter=No",
   "MT41_TASK_NETWORK_PROMPT": "Require network availability? YES=Yes, Enter=No (does not verify UNC access)",
-  "MT41_TASK_CONDITIONS": "Conditions: recover missed start={0}; allow battery={1}; require network={2}"
+  "MT41_TASK_CONDITIONS": "Conditions: recover missed start={0}; allow battery={1}; require network={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: checking available updates",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: no applicable updates.",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} update(s) need review. Installation is disabled for this pilot.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo scan incomplete; see the report. No installation attempted.",
+  "OEM_LENOVO_FAILED": "Lenovo detection failed: {0}"
 }

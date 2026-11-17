@@ -166,5 +166,10 @@
   "MT41_TASK_MISSED_PROMPT": "Verpasste Starts nachholen? Eingabe=Ja, NO=Nein",
   "MT41_TASK_BATTERY_PROMPT": "Akkubetrieb zulassen? YES=Ja, Eingabe=Nein",
   "MT41_TASK_NETWORK_PROMPT": "Netzwerk voraussetzen? YES=Ja, Eingabe=Nein (prüft keinen UNC-Zugriff)",
-  "MT41_TASK_CONDITIONS": "Bedingungen: Starts nachholen={0}; Akku={1}; Netzwerk erforderlich={2}"
+  "MT41_TASK_CONDITIONS": "Bedingungen: Starts nachholen={0}; Akku={1}; Netzwerk erforderlich={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: Verfügbare Updates werden gesucht",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: Keine passenden Updates.",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} Updates prüfen. Installation für diesen Test deaktiviert.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo-Prüfung unvollständig; siehe Bericht. Keine Installation versucht.",
+  "OEM_LENOVO_FAILED": "Lenovo-Erkennung fehlgeschlagen: {0}"
 }

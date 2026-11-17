@@ -1,5 +1,9 @@
 ﻿# OEM updates
 
+> Development after 4.1.3: Lenovo.Client.Update 1.0.6 provider under local test, detection only. BIOS/firmware warnings and driver/application candidates use existing DMT report fields. No updates are installed by this Lenovo provider; SYSTEM detection and native restore-point creation/verification passed on the 4 November pilot. Driver/application installation remains unimplemented and unverified. Published 4.1.3 packages remain unchanged. [Development plan](../../project/MT-OEM-LENOVO-PLAN.md).
+
+> Approved 4.1.4 target (not released): exclude every BIOS/firmware package from automatic maintenance and add a separate interactive installation command without redundant confirmations, retaining vendor safety checks and no automatic reboot. Every operation over five seconds must expose real phase/details and elapsed time. [Plan](../../project/MT-4.1.4-PLAN.md). The remaining guide describes existing public behavior, not completion of this target.
+
 **Compatible with:** Maintenance Toolkit `4.0.6` and later
 
 The OEM module installs eligible vendor updates while preserving three safety boundaries: BIOS updates are never installed unattended, Windows is never restarted automatically, and non-BIOS installation cannot begin without a verified restore point.

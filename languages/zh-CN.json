@@ -166,5 +166,10 @@
   "MT41_TASK_MISSED_PROMPT": "是否补运行错过的任务？回车=是，NO=否",
   "MT41_TASK_BATTERY_PROMPT": "是否允许使用电池运行？YES=是，回车=否",
   "MT41_TASK_NETWORK_PROMPT": "是否要求网络可用？YES=是，回车=否（不验证 UNC 访问）",
-  "MT41_TASK_CONDITIONS": "条件：补运行={0}；允许电池={1}；要求网络={2}"
+  "MT41_TASK_CONDITIONS": "条件：补运行={0}；允许电池={1}；要求网络={2}",
+  "OEM_LENOVO_SCAN": "Lenovo：正在检查可用更新",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo：没有适用的更新。",
+  "OEM_LENOVO_REVIEW": "Lenovo：有 {0} 项更新需要检查。本次测试禁用安装。",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo 扫描未完成；请查看报告。未尝试安装。",
+  "OEM_LENOVO_FAILED": "Lenovo 检测失败：{0}"
 }

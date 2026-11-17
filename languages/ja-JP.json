@@ -166,5 +166,10 @@
   "MT41_TASK_MISSED_PROMPT": "実行できなかったタスクを後で実行？Enter=はい、NO=いいえ",
   "MT41_TASK_BATTERY_PROMPT": "バッテリーでの実行を許可？YES=はい、Enter=いいえ",
   "MT41_TASK_NETWORK_PROMPT": "ネットワーク接続を必須にする？YES=はい、Enter=いいえ（UNC アクセスは検証しません）",
-  "MT41_TASK_CONDITIONS": "条件：未実行分の実行={0}；バッテリー={1}；ネットワーク必須={2}"
+  "MT41_TASK_CONDITIONS": "条件：未実行分の実行={0}；バッテリー={1}；ネットワーク必須={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: 更新を確認しています",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: 適用可能な更新はありません。",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} 件の更新を確認してください。この試験ではインストールは無効です。",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo のスキャンは未完了です。レポートを確認してください。インストールは行っていません。",
+  "OEM_LENOVO_FAILED": "Lenovo の検出に失敗しました: {0}"
 }

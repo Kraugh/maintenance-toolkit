@@ -29,7 +29,7 @@
 - Mantieni documentazione, configurazione, CLI, manifest e comportamento allineati. Conserva come storiche le evidenze di versioni precedenti; non attribuirle alla versione corrente.
 - Nessun riavvio automatico. BIOS non automatico: eventuali interventi restano un flusso manuale separato, esplicitamente autorizzato e con le protezioni previste dal progetto. NVIDIA solo analisi, senza download o installazione automatici.
 - Le esecuzioni headless, pianificate, GPO e SYSTEM restano non interattive. Preserva i confini tra MT e DMT e non introdurre manutenzione del computer fuori dall'ambito autorizzato.
-- Per operazioni lunghe mostra il tempo trascorso; usa percentuali solo se fornite realmente dallo strumento, altrimenti uno spinner. Non inventare progressi o tempi residui.
+- Ogni operazione oltre 5 secondi deve mostrare fase, dettagli disponibili e tempo trascorso aggiornato, anche nelle attese interne. Usa percentuali solo se fornite realmente dallo strumento, altrimenti uno spinner; segnala da quanto mancano nuovi dettagli senza inventare progressi o tempi residui. Headless resta non interattivo con stato utile nei log. Requisito approvato per la 4.1.4: non descriverlo come già implementato nella 4.1.3.
 
 ## File e task temporanei
 

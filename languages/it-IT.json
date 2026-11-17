@@ -469,5 +469,10 @@
   "MT41_TASK_MISSED_PROMPT": "Recuperare gli avvii mancati? Invio=Sì, NO=No",
   "MT41_TASK_BATTERY_PROMPT": "Consentire esecuzione a batteria? YES=Sì, Invio=No",
   "MT41_TASK_NETWORK_PROMPT": "Richiedere rete disponibile? YES=Sì, Invio=No (non verifica accesso UNC)",
-  "MT41_TASK_CONDITIONS": "Condizioni: recupero avvii mancati={0}; batteria consentita={1}; rete richiesta={2}"
+  "MT41_TASK_CONDITIONS": "Condizioni: recupero avvii mancati={0}; batteria consentita={1}; rete richiesta={2}",
+  "OEM_LENOVO_SCAN": "Lenovo: ricerca aggiornamenti disponibili",
+  "OEM_LENOVO_NO_UPDATES": "Lenovo: nessun aggiornamento applicabile.",
+  "OEM_LENOVO_REVIEW": "Lenovo: {0} aggiornamenti da esaminare. Installazione disabilitata per questa prova.",
+  "OEM_LENOVO_SCAN_INCOMPLETE": "Scansione Lenovo incompleta; consultare il report. Nessuna installazione tentata.",
+  "OEM_LENOVO_FAILED": "Rilevamento Lenovo non riuscito: {0}"
 }

@@ -544,22 +544,45 @@ if ($Manufacturer -match "HP|Hewlett") {
 }
 
 if ($Manufacturer -match "Lenovo") {
-    Save-MTOemStatus -Status ([ordered]@{
-        attempted = $true
-        manufacturer = "Lenovo"
-        detectedAt = (Get-Date).ToString("o")
-        status = "skipped"
-        reason = "repository_not_configured"
-        tool = $null
-        biosUpdate = $null
-        updates = @()
-        errorCode = $null
-    })
-    Set-ModuleResult `
-        (Get-MTRuntimeText "MODULE_OEM") `
-        "SKIP" `
-        (Get-MTRuntimeText "OEM_LENOVO_NOT_CONFIGURED")
-    exit 10
+    . "$PSScriptRoot\oem\LenovoClientUpdate.ps1"
+    $WorkRoot=Join-Path 'C:\Temp' ('MaintenanceToolkit-Lenovo-'+[guid]::NewGuid().ToString('N'))
+    try {
+        $null=Assert-MTLenovoWorkPath $WorkRoot
+        $Code=Invoke-LoggedProcessWithHeartbeat `
+            -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" `
+            -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',"$PSScriptRoot\oem\Invoke-LenovoDetection.ps1",'-WorkRoot',$WorkRoot) `
+            -Label (Get-MTRuntimeText 'OEM_LENOVO_SCAN') -Module 'OEM' -TimeoutSeconds 1800
+        $ResultPath=Join-Path $WorkRoot 'result.json'
+        if($Code -ne 0 -or -not(Test-Path -LiteralPath $ResultPath)){throw 'MT_LENOVO_SCAN_FAILED'}
+        $Result=Get-Content -LiteralPath $ResultPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if($Result.status -ne 'Completed' -or $Result.installationRequested -ne $false -or $Result.rebootRequested -ne $false){throw 'MT_LENOVO_SCAN_FAILED'}
+        Save-MTOemStatus -Status $Result.oem
+        if($Result.oem.status -eq 'completed') {
+            Set-ModuleResult (Get-MTRuntimeText 'MODULE_OEM') 'OK' (Get-MTRuntimeText 'OEM_LENOVO_NO_UPDATES')
+            exit 0
+        }
+        $Count=@($Result.oem.updates).Count+$(if($null -ne $Result.oem.biosUpdate){1}else{0})
+        $Detail=if($Result.oem.status -eq 'incomplete'){Get-MTRuntimeText 'OEM_LENOVO_SCAN_INCOMPLETE'}else{Get-MTRuntimeText 'OEM_LENOVO_REVIEW' @($Count)}
+        Set-ModuleResult (Get-MTRuntimeText 'MODULE_OEM') 'WARN' $Detail
+        exit 20
+    } catch {
+        Save-MTOemStatus -Status ([ordered]@{attempted=$true;manufacturer='Lenovo';status='error';biosUpdate=$null;updates=@();errorCode=$_.Exception.Message})
+        Set-ModuleResult (Get-MTRuntimeText 'MODULE_OEM') 'ERROR' (Get-MTRuntimeText 'OEM_LENOVO_FAILED' @($_.Exception.Message))
+        exit 1
+    } finally {
+        # Child process has exited: imported vendor DLLs no longer lock their files.
+        if(Test-Path -LiteralPath $WorkRoot) {
+            $Ledger=[ordered]@{workRoot=$WorkRoot;removed=$false}
+            try {
+                $null=Assert-MTLenovoWorkPath $WorkRoot
+                if(Test-Path (Join-Path $WorkRoot 'result.json')){Copy-Item (Join-Path $WorkRoot 'result.json') (Join-Path $env:MT_SESSION_DIR 'oem-lenovo-detection.json') -ErrorAction Stop}
+                if(Test-Path (Join-Path $WorkRoot 'vendor-logs')){Copy-Item (Join-Path $WorkRoot 'vendor-logs') (Join-Path $env:MT_SESSION_DIR 'oem-lenovo-logs') -Recurse -ErrorAction Stop}
+                Remove-Item -LiteralPath $WorkRoot -Recurse -Force -ErrorAction Stop
+                $Ledger.removed=$true
+            } catch {$Ledger.errorCode=$_.Exception.Message}
+            $Ledger|ConvertTo-Json|Set-Content (Join-Path $env:MT_SESSION_DIR 'oem-lenovo-resources.json') -Encoding UTF8
+        }
+    }
 }
 
 $Detail = Get-MTRuntimeText "OEM_UNSUPPORTED" @($Manufacturer)
