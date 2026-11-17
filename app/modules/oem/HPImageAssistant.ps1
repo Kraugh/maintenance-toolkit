@@ -231,6 +231,7 @@ function Invoke-MTHpia {
         -ArgumentList $Arguments `
         -Label "HP Image Assistant $Action" `
         -Module "OEM" `
+        -QuoteNativeArguments `
         -SuccessCodes @(0, 256, 257, 3010, 3011) `
         -TimeoutSeconds $TimeoutSeconds
 

@@ -240,17 +240,26 @@ function ConvertFrom-MTDcuReport {
 function Get-MTDcuEffectiveExitCode {
     param(
         [Parameter(Mandatory)][int]$ProcessExitCode,
-        [Parameter(Mandatory)][string]$LogPath
+        [Parameter(Mandatory)][string]$LogPath,
+        [string]$ConsolePath
     )
 
-    if (-not (Test-Path -LiteralPath $LogPath -PathType Leaf)) {
+    # A runner failure/timeout must never be hidden by a native log.
+    if ($ProcessExitCode -notin @(0, 1, 5, 500)) { return $ProcessExitCode }
+
+    $EvidencePath = $LogPath
+    if (-not (Test-Path -LiteralPath $EvidencePath -PathType Leaf)) {
+        $EvidencePath = $ConsolePath
+    }
+    if ([string]::IsNullOrWhiteSpace($EvidencePath) -or
+        -not (Test-Path -LiteralPath $EvidencePath -PathType Leaf)) {
         Add-Log "INFO" (Get-MTRuntimeText "OEM_DELL_EXIT_NATIVE_MISSING" @($ProcessExitCode)) "OEM"
         return $ProcessExitCode
     }
 
     $Matches = @(
         Select-String `
-            -LiteralPath $LogPath `
+            -LiteralPath $EvidencePath `
             -Pattern "program exited with return code:\s*(-?\d+)" `
             -AllMatches `
             -ErrorAction SilentlyContinue |
@@ -263,8 +272,6 @@ function Get-MTDcuEffectiveExitCode {
     }
     $NativeExitCode = [int]$Matches[-1]
     Add-Log "INFO" (Get-MTRuntimeText "OEM_DELL_EXIT_EVIDENCE" @($ProcessExitCode, $NativeExitCode)) "OEM"
-    # A runner failure/timeout must never be hidden by a successful native log.
-    if ($ProcessExitCode -notin @(0, 1, 5, 500)) { return $ProcessExitCode }
     return $NativeExitCode
 }
 
@@ -363,6 +370,18 @@ function Complete-MTDcuWorkDirectory {
     }
 }
 
+function Assert-MTDcuAvailable {
+    $Service = Get-Service -Name 'DellClientManagementService' -ErrorAction SilentlyContinue
+    if ($null -ne $Service -and $Service.StartType -eq 'Disabled') {
+        throw (Get-MTRuntimeText 'OEM_DELL_SERVICE_DISABLED')
+    }
+
+    $Active = Get-Process -Name 'dcu-cli','DellCommandUpdate','DellCommandUpdateApp' -ErrorAction SilentlyContinue
+    if ($Active) {
+        throw (Get-MTRuntimeText 'OEM_DELL_INSTANCE_ACTIVE')
+    }
+}
+
 function Invoke-MTDcuScan {
     param(
         [Parameter(Mandatory)][string]$Executable,
@@ -372,6 +391,7 @@ function Invoke-MTDcuScan {
 
     $LabelKey = switch ($Purpose) {
         "bios" { "OEM_DELL_SCAN_BIOS" }
+        "firmware" { "OEM_FIRMWARE_SCAN" }
         "safe" { "OEM_DELL_SCAN_SAFE" }
         "verification" { "OEM_DELL_SCAN_VERIFICATION" }
         default { throw "Unsupported Dell scan purpose: $Purpose" }
@@ -389,6 +409,8 @@ function Invoke-MTDcuScan {
 
     try {
         do {
+            Assert-MTDcuAvailable
+            $ConsolePath = $null
             $ProcessExitCode = Invoke-LoggedProcess `
                 -FilePath $Executable `
                 -ArgumentList @(
@@ -401,12 +423,13 @@ function Invoke-MTDcuScan {
                 -Label (Get-MTRuntimeText $LabelKey) `
                 -Module "OEM" `
                 -ProcessOutcomeOnly `
+                -CapturedOutputPath ([ref]$ConsolePath) `
                 -SuccessCodes @(0, 5, 500) `
                 -TimeoutSeconds 1800
 
             $ExitCode = Get-MTDcuEffectiveExitCode `
                 -ProcessExitCode $ProcessExitCode `
-                -LogPath $LogPath
+                -LogPath $LogPath -ConsolePath $ConsolePath
 
             if (
                 $Purpose -ne "verification" -or
@@ -455,17 +478,19 @@ function Invoke-MTDcuScan {
 function Invoke-MTDcuSafeUpdates {
     param([Parameter(Mandatory)][string]$Executable)
 
+    Assert-MTDcuAvailable
     $PreviousVersion = [string](Get-Item -LiteralPath $Executable).VersionInfo.FileVersion
     $WorkRoot = New-MTDcuWorkDirectory
     $PersistentRoot = Join-Path $env:MT_SESSION_DIR ("Dell-apply-{0}" -f [guid]::NewGuid().ToString("N"))
     $LogPath = Join-Path $WorkRoot "dcu-apply-safe-updates.log"
 
     try {
+        $ConsolePath = $null
         $ProcessExitCode = Invoke-LoggedProcess `
             -FilePath $Executable `
             -ArgumentList @(
                 "/applyUpdates",
-                "-updateType=firmware,driver,application,utility,others",
+                "-updateType=driver,application",
                 "-reboot=disable",
                 "-outputLog=$LogPath",
                 "-silent"
@@ -473,12 +498,13 @@ function Invoke-MTDcuSafeUpdates {
             -Label (Get-MTRuntimeText "OEM_DELL_APPLY_SAFE") `
             -Module "OEM" `
             -ProcessOutcomeOnly `
+            -CapturedOutputPath ([ref]$ConsolePath) `
             -SuccessCodes @(0, 1, 5, 500) `
             -TimeoutSeconds 7200
 
         $ExitCode = Get-MTDcuEffectiveExitCode `
             -ProcessExitCode $ProcessExitCode `
-            -LogPath $LogPath
+            -LogPath $LogPath -ConsolePath $ConsolePath
 
         $PersistentLogPath = Join-Path $PersistentRoot "dcu-apply-safe-updates.log"
         return [pscustomobject]@{

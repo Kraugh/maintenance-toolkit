@@ -424,9 +424,73 @@ function Show-Menu {
     Write-Host ("[V] {0}" -f (T 'MT41_MENU_UPDATE'))
     if($ManagementActions.Preferences){Write-Host ("[G] {0}" -f (T 'MT41_MENU_PREFERENCES'))}
     Write-Host ("[H] {0}" -f (T 'MT41_MENU_LANGUAGES'))
+    Write-Host ("[F] {0}" -f (T 'OEM_FIRMWARE_MENU'))
     Write-Host ("[I] {0}" -f (T "MENU_INFO"))
     Write-Host ("[Q] {0}" -f (T "MENU_EXIT"))
     Write-Host ""
+}
+
+function Show-MTFirmwareMenu {
+    $Status = $null
+    $Records = Get-ChildItem -LiteralPath $ComputerLogsDir -Directory -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending
+    foreach ($Record in $Records) {
+        $Path = Join-Path $Record.FullName 'oem-status.json'
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { continue }
+        try {
+            $Status = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+        }
+        catch {
+            Write-Host (T 'OEM_FIRMWARE_NO_REPORT')
+            [void](Read-Host (T 'MENU_PRESS_ENTER'))
+            return
+        }
+        break
+    }
+
+    Write-Host (T 'OEM_FIRMWARE_MENU')
+    if ($null -eq $Status) {
+        Write-Host (T 'OEM_FIRMWARE_NO_REPORT')
+        [void](Read-Host (T 'MENU_PRESS_ENTER'))
+        return
+    }
+
+    $Candidates = @(
+        if ($Status.biosUpdate -and $Status.biosUpdate.status -notin @('completed', 'installed')) {
+            $Status.biosUpdate
+        }
+        $Status.updates | Where-Object { $_.type -eq 'firmware' -and $_.status -eq 'action_required' }
+    )
+    if ($Candidates.Count -eq 0) {
+        Write-Host (T 'OEM_FIRMWARE_NO_CANDIDATES')
+        [void](Read-Host (T 'MENU_PRESS_ENTER'))
+        return
+    }
+
+    Write-Host (T 'OEM_FIRMWARE_REPORT_DATE' @($Record.Name))
+    $Index = 0
+    foreach ($Candidate in $Candidates) {
+        $Index++
+        $Name = if ($Candidate.name) { $Candidate.name } else { 'BIOS' }
+        $Name = $Name -replace '[\x00-\x1f\x7f]', ''
+        $VersionText = [string]$Candidate.targetVersion -replace '[\x00-\x1f\x7f]', ''
+        Write-Host ("[{0}] {1}  {2}" -f $Index, $Name, $VersionText)
+    }
+    $SupportUrl = switch -Regex ([string]$Status.manufacturer) {
+        'Dell' { 'https://www.dell.com/support/home' }
+        'HP|Hewlett' { 'https://support.hp.com/drivers' }
+        'Lenovo' { 'https://pcsupport.lenovo.com/' }
+    }
+    if (-not $SupportUrl) {
+        [void](Read-Host (T 'MENU_PRESS_ENTER'))
+        return
+    }
+    Write-Host (T 'OEM_FIRMWARE_VENDOR_MANUAL' @($SupportUrl))
+    $Selection = 0
+    if ([int]::TryParse((Read-Host (T 'OEM_FIRMWARE_SELECT')), [ref]$Selection) -and
+        $Selection -ge 1 -and $Selection -le $Candidates.Count) {
+        Start-Process -FilePath $SupportUrl
+    }
 }
 
 function Show-NetworkDiagnosticsMenu {
@@ -699,6 +763,10 @@ function Select-Modules {
         }
         if ($Choice -match '^[Hh]$') {
             Invoke-MTLanguageMenu
+            continue
+        }
+        if ($Choice -match '^[Ff]$') {
+            Show-MTFirmwareMenu
             continue
         }
 if ($Choice -match '^[Ii]$') {

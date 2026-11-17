@@ -62,6 +62,10 @@ function Invoke-MTDcuScan {
     param($Executable,$UpdateType,$Purpose)
     $Updates=@()
     if ($Purpose -eq 'bios') { $Updates=@([pscustomobject]@{id='BIOS';targetVersion='1.9.0';severity='recommended';name='BIOS'}) }
+    elseif ($Purpose -eq 'firmware') {
+        if ($UpdateType -ne 'firmware') { throw 'Firmware detection used the wrong Dell scan filter.' }
+        $Updates = @([pscustomobject]@{id='SSD';name='SSD firmware';targetVersion='2'})
+    }
     elseif ($Purpose -eq 'safe' -and $Case -ne 'none') { $Updates=@($TestUpdate) }
     elseif ($Purpose -eq 'verification' -and $Case -in @('deferred','remaining')) { $Updates=@($TestUpdate) }
     [pscustomobject]@{Updates=$Updates;RebootRequired=$false}
@@ -81,5 +85,8 @@ foreach ($Case in @('deferred','remaining','installed','noapply','reboot','none'
     if ($Case -ne 'none' -and $SavedStatus.updates[0].status -ne $Expected) { throw "Dell workflow classification failed: $Case" }
     if ($Case -eq 'deferred' -and $SavedResult.Detail -notmatch 'OEM_DELL_DEFERRED') { throw 'Deferral absent from summary.' }
     if ($SavedResult.RebootRequired -ne ($Case -eq 'reboot')) { throw "Dell reboot classification failed: $Case" }
+    if (@($SavedStatus.updates | Where-Object { $_.type -eq 'firmware' -and $_.status -eq 'action_required' }).Count -ne 1) {
+        throw "Pending firmware was not retained for review: $Case"
+    }
     "PASS: Dell workflow $Case with visible BIOS and non-BIOS outcomes."
 }

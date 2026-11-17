@@ -4,7 +4,6 @@
 
 $Module = "OEM"
 $Manufacturer = (Get-CimInstance Win32_ComputerSystem).Manufacturer.Trim()
-$Interactive = $env:MT_INTERACTIVE -eq "1"
 
 Write-Main (Get-MTRuntimeText "OEM_DETECTED" @($Manufacturer))
 
@@ -49,9 +48,21 @@ if ($Manufacturer -match "Dell") {
             }
         }
         $BiosScan = Invoke-MTDcuScan -Executable $Tool -UpdateType "bios" -Purpose "bios"
+        $FirmwareScan = Invoke-MTDcuScan -Executable $Tool -UpdateType "firmware" -Purpose "firmware"
+        $PendingFirmware = @(
+            foreach ($Candidate in $FirmwareScan.Updates) {
+                [pscustomobject]@{
+                    id = $Candidate.id
+                    name = $Candidate.name
+                    type = "firmware"
+                    targetVersion = $Candidate.targetVersion
+                    status = "action_required"
+                }
+            }
+        )
         $SafeScan = Invoke-MTDcuScan `
             -Executable $Tool `
-            -UpdateType "firmware,driver,application,utility,others" `
+            -UpdateType "driver,application" `
             -Purpose "safe"
 
         $Bios = @($BiosScan.Updates) | Select-Object -First 1
@@ -71,7 +82,9 @@ if ($Manufacturer -match "Dell") {
             Write-WarnLog (Get-MTRuntimeText "OEM_DELL_BIOS_URGENT" @($Bios.targetVersion, $CurrentBios)) $Module
         }
 
-        $Installable = @($SafeScan.Updates)
+        $Installable = @(
+            $SafeScan.Updates | Where-Object { $_.type -in @("driver", "application") }
+        )
         $ApplyCode = 500
         $ApplyResult = $null
         $Status.updates = @()
@@ -121,7 +134,7 @@ if ($Manufacturer -match "Dell") {
                 else {
                     $VerificationScan = Invoke-MTDcuScan `
                         -Executable $Tool `
-                        -UpdateType "firmware,driver,application,utility,others" `
+                        -UpdateType "driver,application" `
                         -Purpose "verification"
                     $Status.rebootRequired = [bool]$VerificationScan.RebootRequired
                     $RemainingIds = @(
@@ -189,7 +202,8 @@ if ($Manufacturer -match "Dell") {
             $Status.updates |
                 Where-Object { $_.status -in @("still_applicable", "deferred_by_user_activity") }
         )
-        $Status.status = if ($null -ne $Bios) {
+        $Status.updates += $PendingFirmware
+        $Status.status = if ($null -ne $Bios -or $PendingFirmware.Count -gt 0) {
             "action_required"
         }
         elseif ($NeedsReboot) {
@@ -222,9 +236,13 @@ if ($Manufacturer -match "Dell") {
         else {
             Get-MTRuntimeText "OEM_DELL_UPDATES_COMPLETED" @($Installable.Count, $ApplyCode)
         }
-        $HasWarning = $NeedsReboot -or $StillApplicable.Count -gt 0 -or $null -ne $Bios
+        $HasWarning = $NeedsReboot -or $StillApplicable.Count -gt 0 -or
+            $null -ne $Bios -or $PendingFirmware.Count -gt 0
         if ($null -ne $Bios) {
             $Detail = (Get-MTRuntimeText "OEM_DELL_BIOS_URGENT" @($Bios.targetVersion, $CurrentBios)) + " | " + $Detail
+        }
+        if ($PendingFirmware.Count -gt 0) {
+            $Detail = (Get-MTRuntimeText "OEM_FIRMWARE_PENDING" @($PendingFirmware.Count)) + " | " + $Detail
         }
         Set-ModuleResult `
             (Get-MTRuntimeText "MODULE_OEM") `
@@ -264,27 +282,33 @@ if ($Manufacturer -match "HP|Hewlett") {
             path = $Tool
         }
 
-        $AllAnalysis = Invoke-MTHpia `
-            -Executable $Tool `
-            -Action "List" `
-            -Category "All" `
-            -TimeoutSeconds 1800
+        $AutomaticCategories = @("Drivers", "Software")
+        $RecommendationsByCategory = @{}
+        foreach ($Category in $AutomaticCategories) {
+            $Analysis = Invoke-MTHpia -Executable $Tool -Action "List" -Category $Category -TimeoutSeconds 1800
+            if ($Analysis.ExitCode -notin @(0, 256, 257)) {
+                throw (Get-MTRuntimeText "OEM_HP_ANALYSIS_FAILED" @($Analysis.ExitCode))
+            }
+            $RecommendationsByCategory[$Category] = @(Get-MTHpiaRecommendations -Operation $Analysis)
+        }
         $BiosAnalysis = Invoke-MTHpia `
             -Executable $Tool `
             -Action "List" `
             -Category "BIOS" `
             -TimeoutSeconds 1800
 
-        if ($AllAnalysis.ExitCode -notin @(0, 256, 257)) {
-            throw (Get-MTRuntimeText "OEM_HP_ANALYSIS_FAILED" @($AllAnalysis.ExitCode))
-        }
         if ($BiosAnalysis.ExitCode -notin @(0, 256, 257)) {
             throw (Get-MTRuntimeText "OEM_HP_ANALYSIS_FAILED" @($BiosAnalysis.ExitCode))
         }
+        $FirmwareAnalysis = Invoke-MTHpia -Executable $Tool -Action "List" -Category "Firmware" -TimeoutSeconds 1800
+        if ($FirmwareAnalysis.ExitCode -notin @(0, 256, 257)) {
+            throw (Get-MTRuntimeText "OEM_HP_ANALYSIS_FAILED" @($FirmwareAnalysis.ExitCode))
+        }
 
-        $AllRecommendations = @(Get-MTHpiaRecommendations -Operation $AllAnalysis)
+        $AllRecommendations = @($AutomaticCategories | ForEach-Object { $RecommendationsByCategory[$_] })
         $BiosRecommendations = @(Get-MTHpiaRecommendations -Operation $BiosAnalysis)
-        $BiosIds = @($BiosRecommendations | ForEach-Object { [string]$_.SoftPaqID })
+        $FirmwareRecommendations = @(Get-MTHpiaRecommendations -Operation $FirmwareAnalysis)
+        $ProtectedIds = @(($BiosRecommendations + $FirmwareRecommendations) | ForEach-Object { [string]$_.SoftPaqID })
 
         $CachePath = Join-Path `
             $env:ProgramData `
@@ -295,7 +319,8 @@ if ($Manufacturer -match "HP|Hewlett") {
             $AllRecommendations |
                 Where-Object {
                     [string]$_.SSMCompliant -eq "True" -and
-                    [string]$_.SoftPaqID -notin $BiosIds
+                    [string]$_.SoftPaqID -match '^sp[0-9]+$' -and
+                    [string]$_.SoftPaqID -notin $ProtectedIds
                 } |
                 Where-Object {
                     $Recommendation = $_
@@ -320,11 +345,18 @@ if ($Manufacturer -match "HP|Hewlett") {
             }
         }
 
+        $UpdatesNeedReboot = $false
+        $Status.updates = @()
         if ($Installable.Count -gt 0) {
             $null = Get-MTVerifiedRestorePoint -Manufacturer "HP"
-            $SPListPath = Join-Path $env:MT_SESSION_DIR "hp-approved-softpaqs.txt"
+        }
+        foreach ($Category in $AutomaticCategories) {
+            $CategoryIds = @($RecommendationsByCategory[$Category] | ForEach-Object { [string]$_.SoftPaqID })
+            $CategoryUpdates = @($Installable | Where-Object { [string]$_.SoftPaqID -in $CategoryIds })
+            if ($CategoryUpdates.Count -eq 0) { continue }
+            $SPListPath = Join-Path $env:MT_SESSION_DIR "hp-approved-$Category-softpaqs.txt"
             $SoftPaqNumbers = @(
-                $Installable |
+                $CategoryUpdates |
                     ForEach-Object { ([string]$_.SoftPaqID) -replace '^sp', '' }
             )
             [IO.File]::WriteAllLines(
@@ -336,7 +368,7 @@ if ($Manufacturer -match "HP|Hewlett") {
             $Install = Invoke-MTHpia `
                 -Executable $Tool `
                 -Action "Install" `
-                -Category "All" `
+                -Category $Category `
                 -SPListPath $SPListPath `
                 -TimeoutSeconds 7200
 
@@ -353,7 +385,7 @@ if ($Manufacturer -match "HP|Hewlett") {
                     returnDescription = [string]$Remediation.ReturnDescription
                 }
             }
-            $Status.updates = @($UpdateResults)
+            $Status.updates += @($UpdateResults)
 
             $NewSuppressions = @(
                 $UpdateResults |
@@ -379,6 +411,7 @@ if ($Manufacturer -match "HP|Hewlett") {
                 Write-MTHpiaSuppressionCache -Path $CachePath -Entries $Cache
             }
 
+            $UpdatesNeedReboot = $UpdatesNeedReboot -or $Install.ExitCode -in @(3010, 3011)
             if ($Install.ExitCode -notin @(0, 256, 257, 3010, 3011)) {
                 throw (Get-MTRuntimeText "OEM_HP_UPDATES_FAILED" @($Install.ExitCode))
             }
@@ -386,8 +419,7 @@ if ($Manufacturer -match "HP|Hewlett") {
 
         $CurrentBios = (Get-CimInstance Win32_BIOS).SMBIOSBIOSVersion
         $Bios = $BiosRecommendations | Select-Object -First 1
-        $BiosNeedsReboot = $false
-        $BiosFailure = $false
+
 
         if ($null -ne $Bios) {
             $Status.biosUpdate = [ordered]@{
@@ -407,110 +439,46 @@ if ($Manufacturer -match "HP|Hewlett") {
                 [string]$CurrentBios
             )
             Write-WarnLog $UrgentDetail $Module
+        }
 
-            if ($Interactive) {
-                Write-Host ""
-                Write-Host "============================================================" -ForegroundColor Red
-                Write-Host (Get-MTRuntimeText "OEM_HP_BIOS_INTERACTIVE_TITLE") -ForegroundColor Red
-                Write-Host "============================================================" -ForegroundColor Red
-                Write-Host (Get-MTRuntimeText "OEM_HP_BIOS_INTERACTIVE_WARNING") -ForegroundColor Yellow
-                Write-Host (Get-MTRuntimeText "OEM_HP_BIOS_CURRENT" @($CurrentBios))
-                Write-Host (Get-MTRuntimeText "OEM_HP_BIOS_AVAILABLE" @(
-                    [string]$Bios.RecommendationValue,
-                    [string]$Bios.SoftPaqID
-                ))
-                Write-Host ""
-
-                $Token = Get-MTRuntimeText "OEM_HP_BIOS_CONFIRM_TOKEN"
-                $Choice = Read-Host (Get-MTRuntimeText "OEM_HP_BIOS_CONFIRM" @($Token))
-                if ($Choice -ceq $Token) {
-                    if (Test-MTPendingReboot) {
-                        $Status.biosUpdate.status = "blocked_pending_reboot"
-                        $Status.biosUpdate.reason = "pending_reboot"
-                        Write-WarnLog `
-                            (Get-MTRuntimeText "OEM_HP_BIOS_PENDING_REBOOT") `
-                            $Module
-                    }
-                    else {
-                        $null = Get-MTVerifiedRestorePoint -Manufacturer "HP"
-                        Suspend-MTBitLockerForBiosUpdate
-                        $BiosListPath = Join-Path $env:MT_SESSION_DIR "hp-approved-bios.txt"
-                        [IO.File]::WriteAllLines(
-                            $BiosListPath,
-                            @(([string]$Bios.SoftPaqID -replace '^sp', '')),
-                            [Text.Encoding]::ASCII
-                        )
-
-                        Write-WarnLog `
-                            (Get-MTRuntimeText "OEM_HP_BIOS_STARTING") `
-                            $Module
-                        $BiosInstall = Invoke-MTHpia `
-                            -Executable $Tool `
-                            -Action "Install" `
-                            -Category "BIOS" `
-                            -SPListPath $BiosListPath `
-                            -TimeoutSeconds 3600
-
-                        if ($BiosInstall.ExitCode -eq 3010) {
-                            $Status.biosUpdate.status = "restart_required"
-                            $Status.biosUpdate.reason = $null
-                            $BiosNeedsReboot = $true
-                            Write-WarnLog `
-                                (Get-MTRuntimeText "OEM_HP_BIOS_PREPARED") `
-                                $Module
-                        }
-                        elseif ($BiosInstall.ExitCode -eq 0) {
-                            $Status.biosUpdate.status = "completed"
-                            $Status.biosUpdate.reason = $null
-                            Write-Ok `
-                                (Get-MTRuntimeText "OEM_HP_BIOS_COMPLETED") `
-                                $Module
-                        }
-                        else {
-                            $Status.biosUpdate.status = "error"
-                            $Status.biosUpdate.reason = "hpia_exit_code_$($BiosInstall.ExitCode)"
-                            $BiosFailure = $true
-                            Write-ErrorLog `
-                                (Get-MTRuntimeText "OEM_HP_BIOS_FAILED" @($BiosInstall.ExitCode)) `
-                                $Module
-                        }
-                    }
-                }
-                else {
-                    $Status.biosUpdate.status = "deferred_by_user"
-                    $Status.biosUpdate.reason = "deferred_by_user"
-                    Write-WarnLog (Get-MTRuntimeText "OEM_HP_BIOS_DEFERRED") $Module
+        $PendingFirmware = @(
+            foreach ($Candidate in $FirmwareRecommendations) {
+                [pscustomobject]@{
+                    softPaqId = [string]$Candidate.SoftPaqID
+                    name = [string]$Candidate.Name
+                    type = "firmware"
+                    targetVersion = [string]$Candidate.RecommendationValue
+                    status = "action_required"
                 }
             }
-        }
-
-        $Status.status = if ($BiosFailure) {
-            "error"
-        }
-        elseif ($null -ne $Bios -and $Status.biosUpdate.status -ne "completed") {
+        )
+        $Status.updates += $PendingFirmware
+        $Status.rebootRequired = $UpdatesNeedReboot
+        $Status.status = if ($null -ne $Bios -or $PendingFirmware.Count -gt 0) {
             "action_required"
+        }
+        elseif ($UpdatesNeedReboot) {
+            "restart_required"
         }
         else {
             "ok"
         }
         Save-MTOemStatus -Status $Status
 
-        if ($BiosFailure) {
-            $Detail = Get-MTRuntimeText "OEM_HP_BIOS_FAILED" @("see_report")
-            Set-ModuleResult (Get-MTRuntimeText "MODULE_OEM") "ERROR" $Detail
-            exit 1
-        }
-
-        if ($null -ne $Bios -and $Status.biosUpdate.status -ne "completed") {
-            $Detail = Get-MTRuntimeText "OEM_HP_BIOS_URGENT" @(
-                [string]$Bios.RecommendationValue,
-                [string]$CurrentBios
+        if ($null -ne $Bios -or $PendingFirmware.Count -gt 0) {
+            $Details = @(
+                if ($null -ne $Bios) {
+                    Get-MTRuntimeText "OEM_HP_BIOS_URGENT" @($Bios.RecommendationValue, $CurrentBios)
+                }
+                if ($PendingFirmware.Count -gt 0) {
+                    Get-MTRuntimeText "OEM_FIRMWARE_PENDING" @($PendingFirmware.Count)
+                }
             )
             Set-ModuleResult `
                 (Get-MTRuntimeText "MODULE_OEM") `
                 "WARN" `
-                $Detail `
-                $BiosNeedsReboot
+                ($Details -join " | ") `
+                $UpdatesNeedReboot
             exit 20
         }
 
@@ -524,10 +492,10 @@ if ($Manufacturer -match "HP|Hewlett") {
         }
         Set-ModuleResult `
             (Get-MTRuntimeText "MODULE_OEM") `
-            $(if ($BiosNeedsReboot) { "WARN" } else { "OK" }) `
+            $(if ($UpdatesNeedReboot) { "WARN" } else { "OK" }) `
             $Detail `
-            $BiosNeedsReboot
-        if ($BiosNeedsReboot) { exit 20 }
+            $UpdatesNeedReboot
+        if ($UpdatesNeedReboot) { exit 20 }
         exit 0
     }
     catch {

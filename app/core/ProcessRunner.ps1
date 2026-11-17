@@ -130,7 +130,9 @@ function Get-LongOperationStatus {
     )
 
     $ElapsedText = $Elapsed.ToString("hh\:mm\:ss")
-    $Output = Read-SharedTextFile -Path $OutputPath -Encoding $OutputEncoding
+    $Output = if ($Label -eq "SFC Scannow" -or $Label -like "Winget*") {
+        Read-SharedTextFile -Path $OutputPath -Encoding $OutputEncoding
+    }
 
     if ($Label -eq "SFC Scannow" -and $Output) {
         $Matches = [regex]::Matches($Output, '(\d{1,3})%')
@@ -168,7 +170,15 @@ function Get-LongOperationStatus {
 
     $Frames = @("|", "/", "-", "\")
     $Frame = $Frames[$SpinnerIndex % $Frames.Count]
-    return "$Label  $Frame  $ElapsedText"
+    $LatestOutput = Get-Item -LiteralPath @($OutputPath, "$OutputPath.err") -ErrorAction SilentlyContinue |
+        Where-Object Length -GT 0 | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    $IdleSeconds = if ($LatestOutput) {
+        [Math]::Max(0, [Math]::Min($Elapsed.TotalSeconds, ((Get-Date) - $LatestOutput.LastWriteTime).TotalSeconds))
+    } else {
+        $Elapsed.TotalSeconds
+    }
+    $IdleText = [timespan]::FromSeconds($IdleSeconds).ToString("hh\:mm\:ss")
+    return Get-MTRuntimeText "PROCESS_LONG_STATUS" @($Label, $Frame, $ElapsedText, $IdleText)
 }
 function Write-LiveStatus {
     param(
@@ -251,9 +261,7 @@ function Invoke-LoggedProcessWithHeartbeat {
 
     try {
         Add-Log "INFO" "Comando: $FilePath $($ArgumentList -join ' ')" $Module
-        Write-Host (
-            Get-MTRuntimeText "PROCESS_LONG_START" @($Label)
-        ) -ForegroundColor Yellow
+        $Interactive = $env:MT_INTERACTIVE -eq "1"
 
         # cmd.exe performs redirection directly to files. This keeps stdout and
         # stderr available for live progress polling without PowerShell event
@@ -303,18 +311,17 @@ function Invoke-LoggedProcessWithHeartbeat {
                 break
             }
 
-            $Status = Get-LongOperationStatus `
-                -Label $Label `
-                -OutputPath $Out `
-                -OutputEncoding $OutputEncoding `
-                -Elapsed $Elapsed `
-                -SpinnerIndex $SpinnerIndex
+            if ($Interactive -and $Elapsed.TotalSeconds -ge 5) {
+                $Status = Get-LongOperationStatus `
+                    -Label $Label `
+                    -OutputPath $Out `
+                    -OutputEncoding $OutputEncoding `
+                    -Elapsed $Elapsed `
+                    -SpinnerIndex $SpinnerIndex
+                $StatusLength = Write-LiveStatus -Text $Status -PreviousLength $StatusLength
 
-            $StatusLength = Write-LiveStatus `
-                -Text $Status `
-                -PreviousLength $StatusLength
-
-            $SpinnerIndex++
+                $SpinnerIndex++
+            }
 
             if (
                 $HeartbeatSeconds -gt 0 -and
@@ -330,7 +337,7 @@ function Invoke-LoggedProcessWithHeartbeat {
                 $LastLoggedHeartbeat = $Now
             }
 
-            if (-not $DinnerMessageShown -and $Elapsed.TotalMinutes -ge 30) {
+            if ($Interactive -and -not $DinnerMessageShown -and $Elapsed.TotalMinutes -ge 30) {
                 Clear-LiveStatus -Length $StatusLength
                 Write-Host ""
                 Write-Host (
@@ -341,7 +348,7 @@ function Invoke-LoggedProcessWithHeartbeat {
                 $DinnerMessageShown = $true
             }
 
-            if (-not $HydrationMessageShown -and $Elapsed.TotalHours -ge 1) {
+            if ($Interactive -and -not $HydrationMessageShown -and $Elapsed.TotalHours -ge 1) {
                 Clear-LiveStatus -Length $StatusLength
                 Write-Host ""
                 Write-Host (
@@ -431,7 +438,9 @@ function Invoke-LoggedProcess {
         [string]$OutputEncoding = "Default",
         [bool]$CopyOutputToMainLog = $true,
         [int]$TimeoutSeconds = 0,
-        [switch]$ProcessOutcomeOnly
+        [switch]$ProcessOutcomeOnly,
+        [switch]$QuoteNativeArguments,
+        [ref]$CapturedOutputPath
     )
 
     $Out = Join-Path $env:MT_SESSION_DIR (
@@ -439,7 +448,15 @@ function Invoke-LoggedProcess {
     )
     $Err = "$Out.err"
 
+    if ($null -ne $CapturedOutputPath) {
+        $CapturedOutputPath.Value = $Out
+    }
+
+    $StatusLength = 0
     try {
+        if ($QuoteNativeArguments) {
+            $ArgumentList = @(Join-WindowsCommandLine $ArgumentList)
+        }
         Add-Log "INFO" "Comando: $FilePath $($ArgumentList -join ' ')" $Module
 
         $Process = Start-Process `
@@ -451,12 +468,17 @@ function Invoke-LoggedProcess {
             -RedirectStandardError $Err
 
         $Started = Get-Date
+        $LastHeartbeat = $Started
+        $SpinnerIndex = 0
+        $Interactive = $env:MT_INTERACTIVE -eq "1"
         $TimedOut = $false
 
         while (-not $Process.WaitForExit(1000)) {
+            $Now = Get-Date
+            $Elapsed = $Now - $Started
             if (
                 $TimeoutSeconds -gt 0 -and
-                ((Get-Date) - $Started).TotalSeconds -ge $TimeoutSeconds
+                $Elapsed.TotalSeconds -ge $TimeoutSeconds
             ) {
                 $TimedOut = $true
                 Add-Log "WARN" (
@@ -467,6 +489,18 @@ function Invoke-LoggedProcess {
                 ) $Module
                 Stop-MTProcessTree -ProcessId $Process.Id
                 break
+            }
+            if ($Interactive -and $Elapsed.TotalSeconds -ge 5) {
+                $Status = Get-LongOperationStatus -Label $Label -OutputPath $Out `
+                    -OutputEncoding $OutputEncoding -Elapsed $Elapsed -SpinnerIndex $SpinnerIndex
+                $StatusLength = Write-LiveStatus -Text $Status -PreviousLength $StatusLength
+                $SpinnerIndex++
+            }
+            if (($Now - $LastHeartbeat).TotalSeconds -ge 60) {
+                Add-Log "INFO" (Get-MTRuntimeText "PROCESS_LONG_RUNNING" @(
+                    $Label, $Elapsed.ToString("hh\:mm\:ss")
+                )) $Module
+                $LastHeartbeat = $Now
             }
         }
 
@@ -508,5 +542,8 @@ function Invoke-LoggedProcess {
     catch {
         Write-ErrorLog "${Label}: $($_.Exception.Message)" $Module
         return 9001
+    }
+    finally {
+        Clear-LiveStatus -Length $StatusLength
     }
 }

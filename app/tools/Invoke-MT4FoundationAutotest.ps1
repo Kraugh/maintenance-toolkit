@@ -208,8 +208,8 @@ try {
         throw 'Legacy two-hour OEM restore-point reuse window remains.'
     }
 
-    if ($DellHelperText -notmatch '(?s)-updateType=firmware,driver,application,utility,others.*-reboot=disable') {
-        throw 'Dell unattended update arguments do not preserve BIOS exclusion and reboot blocking.'
+    if ($DellHelperText -notmatch '(?s)"-updateType=driver,application".*"-reboot=disable"') {
+        throw 'Dell unattended update arguments must allow only drivers and applications and block reboot.'
     }
 
     if ($DellHelperText -match '(?i)/applyUpdates(?s:.*?)\bbios\b') {

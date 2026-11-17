@@ -37,9 +37,10 @@ try {
         Get-ChildItem -LiteralPath $Target -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.LastWriteTime -lt $LimitDate } |
             ForEach-Object {
+                $ItemPath = $_.FullName
                 try {
                     Remove-Item `
-                        -LiteralPath $_.FullName `
+                        -LiteralPath $ItemPath `
                         -Recurse `
                         -Force `
                         -ErrorAction Stop
@@ -48,7 +49,7 @@ try {
                 }
                 catch {
                     $NotDeleted.Add([pscustomobject]@{
-                        Path = $_.FullName
+                        Path = $ItemPath
                         Error = $_.Exception.Message
                     })
                 }

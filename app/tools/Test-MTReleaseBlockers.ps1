@@ -71,18 +71,57 @@ try {
     if ((Get-MTDcuEffectiveExitCode -ProcessExitCode 5 -LogPath $Log) -ne 5) { throw 'Missing native code did not preserve process code.' }
     'PASS: native reboot/no-update/failure codes preserved; runner failures never masked.'
 
+    $Console = Join-Path $Temp 'console.log'
+    $MissingLog = Join-Path $Temp 'missing-native.log'
+    foreach ($NativeCode in @(2,6,500)) {
+        Set-Content -LiteralPath $Console "The program exited with return code: $NativeCode"
+        if ((Get-MTDcuEffectiveExitCode -ProcessExitCode 0 -LogPath $MissingLog -ConsolePath $Console) -ne $NativeCode) {
+            throw "Console fallback did not preserve Dell code $NativeCode."
+        }
+    }
+    Set-Content -LiteralPath $Log 'The program exited with return code: 6'
+    if ((Get-MTDcuEffectiveExitCode -ProcessExitCode 0 -LogPath $Log -ConsolePath $Console) -ne 6 -or
+        (Get-MTDcuEffectiveExitCode -ProcessExitCode 9002 -LogPath $MissingLog -ConsolePath $Console) -ne 9002) {
+        throw 'Dell exit-code precedence is incorrect.'
+    }
+    'PASS: console fallback and Dell evidence precedence.'
+
+    function Get-Service {
+        param($Name, $ErrorAction)
+        [pscustomobject]@{StartType = $script:DcuStartType}
+    }
+    function Get-Process {
+        param($Name, $ErrorAction)
+        if ($script:DcuActive) { [pscustomobject]@{ProcessName = 'dcu-cli'} }
+    }
+    foreach ($Case in @(
+        @('Disabled', $false, 'OEM_DELL_SERVICE_DISABLED'),
+        @('Manual', $true, 'OEM_DELL_INSTANCE_ACTIVE'),
+        @('Manual', $false, '')
+    )) {
+        $script:DcuStartType = $Case[0]
+        $script:DcuActive = $Case[1]
+        $Message = ''
+        try { Assert-MTDcuAvailable } catch { $Message = $_.Exception.Message }
+        if ($Message.Trim() -cne $Case[2]) { throw 'Incorrect Dell prerequisite outcome.' }
+    }
+    'PASS: Dell skips disabled service and active instances without modifying either.'
+
     # Exercise the real process runner with a fake process, not an installer.
     . (Join-Path $ProjectRoot 'app/core/ProcessRunner.ps1')
     function Start-Process {
         param($FilePath,$ArgumentList,[switch]$PassThru,[switch]$NoNewWindow,$RedirectStandardOutput,$RedirectStandardError)
+        $script:FakeStdoutPath = $RedirectStandardOutput
         $Process=[pscustomobject]@{ExitCode=0;Id=123}
         $Process | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($Milliseconds) if ($null -ne $Milliseconds) { return $true } }
         return $Process
     }
     function Read-ProcessOutput { param($Path,$Encoding) }
     $script:Messages=@()
-    $Code=Invoke-LoggedProcess -FilePath 'fake-dcu.exe' -Label 'DCU' -Module OEM -ProcessOutcomeOnly
-    if ($Code -ne 0 -or ($Messages -join ' ') -notmatch 'PROCESS_EXIT_PENDING_VERIFICATION' -or ($Messages -join ' ') -match 'PROCESS_COMPLETED') {
+    $ConsolePath = $null
+    $Code=Invoke-LoggedProcess -FilePath 'fake-dcu.exe' -Label 'DCU' -Module OEM -ProcessOutcomeOnly -CapturedOutputPath ([ref]$ConsolePath)
+    if ($Code -ne 0 -or $ConsolePath -ne $script:FakeStdoutPath -or
+        ($Messages -join ' ') -notmatch 'PROCESS_EXIT_PENDING_VERIFICATION' -or ($Messages -join ' ') -match 'PROCESS_COMPLETED') {
         throw 'DCU process exit was logged as a completed operation.'
     }
     'PASS: DCU process termination logged neutrally pending outcome verification.'
