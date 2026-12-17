@@ -52,3 +52,7 @@ Riusare Lenovo.Client.Update ufficiale già autorizzato e verificato. Rilevazion
 ## English summary
 
 Approved 4.1.4 scope: automatic OEM updates are limited to eligible drivers/apps/utilities after a verified restore point. BIOS and all firmware require a separate interactive menu command with no redundant confirmation, verified vendor safety checks and no automatic reboot. DMT keeps pending-action evidence. Every operation exceeding five seconds must expose real phase/details and elapsed time; percentages require native evidence. Targeted work also covers Dell prerequisite/native-code diagnostics, TEMP error handling, HP report-path investigation and completing the approved Lenovo provider. Local development and hardware pilots do not establish released behavior. Final signed MSI/ZIP VM acceptance, localization, IT/EN website alignment and explicit publication authorization remain mandatory.
+
+## Estensione approvata — 17 dicembre 2026
+
+Issue #36/#37 e DMT #3 aggiungono esiti/log e hardware: [contratto e limiti](SESSION-TELEMETRY-AND-HARDWARE.md), [test e prova locale](SESSION-TELEMETRY-LOCAL-VALIDATION.md). Lo schema 1.1 richiede aggiornamento preventivo del lettore DMT. Questa estensione non chiude i precedenti criteri né autorizza firma/release: prima la prova locale.

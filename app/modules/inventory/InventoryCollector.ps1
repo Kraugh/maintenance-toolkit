@@ -1,4 +1,4 @@
-﻿# Maintenance Toolkit 5.0 - Inventory Schema 1.0 collector
+﻿# Maintenance Toolkit - Inventory Schema 1.1 collector
 # Core collector only: no UI, no remote publishing, no report-file writer.
 # Windows PowerShell 5.1 compatible.
 
@@ -402,6 +402,7 @@ function Get-MTInventorySnapshot {
     )
 
     $overallWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    . (Join-Path $PSScriptRoot 'HardwareHealth.ps1')
     $collectedAt = (Get-Date).ToString("o")
     $snapshotId = [guid]::NewGuid().ToString()
 
@@ -562,6 +563,7 @@ function Get-MTInventorySnapshot {
 
     $storage = New-MTInventorySection -Source "storage" -FallbackData ([ordered]@{ disks = @() }) -Collector {
         $physical = @(Get-PhysicalDisk -ErrorAction Stop)
+        $shared['PhysicalDisks']=$physical
         $diskDrives = @(Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue)
 
         [ordered]@{
@@ -912,11 +914,11 @@ function Get-MTInventorySnapshot {
         $maintenance.data.oem = $MaintenanceData.oem
     }
 
+    $hardwareHealth=Get-MTHardwareHealthObservation -MemoryModules @($memory.data.modules) -MemoryKnown ($memory.status -eq 'ok' -and @($memory.data.modules).Count -gt 0) -PhysicalDisks $(if($shared.ContainsKey('PhysicalDisks')){$shared.PhysicalDisks}else{$null}) -ComputerSystem $(if($shared.ContainsKey('ComputerSystem')){$shared.ComputerSystem}else{$null})
     $overallWatch.Stop()
-
     $sectionValues = @(
         $device, $os, $firmware, $cpu, $memory, $storage, $volumes, $gpu,
-        $network, $join, $tpm, $software, $users
+        $network, $join, $tpm, $software, $users, $hardwareHealth
     )
 
     $overallStatus = "ok"
@@ -925,7 +927,7 @@ function Get-MTInventorySnapshot {
     }
 
     return [ordered]@{
-        schemaVersion = "1.0"
+        schemaVersion = "1.1"
         snapshotId    = $snapshotId
         collectedAt   = $collectedAt
         collector     = [ordered]@{
@@ -950,5 +952,6 @@ function Get-MTInventorySnapshot {
         software       = $software
         users          = $users
         maintenance    = $maintenance
+        hardwareHealth = $hardwareHealth
     }
 }

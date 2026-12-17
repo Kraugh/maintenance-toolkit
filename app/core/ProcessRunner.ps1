@@ -405,6 +405,7 @@ function Invoke-LoggedProcessWithHeartbeat {
             ) $Module
         }
 
+        if(Get-Command Add-MTNativeProcessEvidence -ErrorAction SilentlyContinue){Add-MTNativeProcessEvidence -Module $Module -FilePath $FilePath -ExitCode $ExitCode -TimedOut $TimedOut}
         return [pscustomobject]@{
             ExitCode = $ExitCode
             OutputPath = $Out
@@ -537,6 +538,7 @@ function Invoke-LoggedProcess {
             ) $Module
         }
 
+        if(Get-Command Add-MTNativeProcessEvidence -ErrorAction SilentlyContinue){Add-MTNativeProcessEvidence -Module $Module -FilePath $FilePath -ExitCode $ExitCode -TimedOut $TimedOut}
         return $ExitCode
     }
     catch {

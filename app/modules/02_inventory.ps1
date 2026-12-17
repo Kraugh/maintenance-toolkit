@@ -25,7 +25,7 @@ try {
         LocalDirectory = $ReportsPath
     }
 
-    if (-not [string]::IsNullOrWhiteSpace($env:MT_INVENTORY_SHARE)) {
+    if (-not [string]::IsNullOrWhiteSpace($env:MT_INVENTORY_SHARE) -and $env:MT_DEFER_INVENTORY_PUBLICATION -ne '1') {
         $PublishParameters.InventoryShare = $env:MT_INVENTORY_SHARE
     }
 

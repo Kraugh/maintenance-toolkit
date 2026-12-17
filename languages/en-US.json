@@ -485,5 +485,7 @@
   "OEM_LENOVO_NO_UPDATES": "Lenovo: no applicable updates.",
   "OEM_LENOVO_REVIEW": "Lenovo: {0} update(s) need review. Installation is disabled for this pilot.",
   "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo scan incomplete; see the report. No installation attempted.",
-  "OEM_LENOVO_FAILED": "Lenovo detection failed: {0}"
+  "OEM_LENOVO_FAILED": "Lenovo detection failed: {0}",
+  "EVIDENCE_PUBLICATION_WAIT": "Publishing session evidence: {0}s elapsed.",
+  "EVIDENCE_PUBLICATION_FAILED": "Session evidence publication failed; local reports are preserved."
 }

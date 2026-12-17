@@ -11,6 +11,7 @@ $script:MT4CoreFiles = @(
     'Renderer.ps1',
     'LegacyIni.ps1',
     'Results.ps1',
+    'SessionEvidence.ps1',
     'ProcessRunner.ps1',
     'Profiler.ps1',
     'Privileges.ps1'

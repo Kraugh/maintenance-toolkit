@@ -485,5 +485,7 @@
   "OEM_LENOVO_NO_UPDATES": "Lenovo: nessun aggiornamento applicabile.",
   "OEM_LENOVO_REVIEW": "Lenovo: {0} aggiornamenti da esaminare. Installazione disabilitata per questa prova.",
   "OEM_LENOVO_SCAN_INCOMPLETE": "Scansione Lenovo incompleta; consultare il report. Nessuna installazione tentata.",
-  "OEM_LENOVO_FAILED": "Rilevamento Lenovo non riuscito: {0}"
+  "OEM_LENOVO_FAILED": "Rilevamento Lenovo non riuscito: {0}",
+  "EVIDENCE_PUBLICATION_WAIT": "Invio evidenze della sessione: trascorsi {0}s.",
+  "EVIDENCE_PUBLICATION_FAILED": "Invio delle evidenze della sessione non riuscito; report locali conservati."
 }

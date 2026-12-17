@@ -171,5 +171,18 @@
   "OEM_LENOVO_NO_UPDATES": "Lenovo：没有适用的更新。",
   "OEM_LENOVO_REVIEW": "Lenovo：有 {0} 项更新需要检查。本次测试禁用安装。",
   "OEM_LENOVO_SCAN_INCOMPLETE": "Lenovo 扫描未完成；请查看报告。未尝试安装。",
-  "OEM_LENOVO_FAILED": "Lenovo 检测失败：{0}"
+  "OEM_LENOVO_FAILED": "Lenovo 检测失败：{0}",
+  "EVIDENCE_PUBLICATION_WAIT": "正在发送会话记录：已用 {0} 秒。",
+  "EVIDENCE_PUBLICATION_FAILED": "会话记录发送失败；本地报告已保留。",
+  "PROCESS_LONG_STATUS": "{0} {1}  elapsed {2}  no new output for {3}",
+  "OEM_FIRMWARE_MENU": "BIOS and firmware",
+  "OEM_FIRMWARE_SCAN": "Firmware detection",
+  "OEM_FIRMWARE_PENDING": "{0} firmware updates require manual review.",
+  "OEM_FIRMWARE_NO_REPORT": "No readable OEM report is available.",
+  "OEM_FIRMWARE_NO_CANDIDATES": "The latest OEM report contains no pending BIOS or firmware candidates.",
+  "OEM_FIRMWARE_REPORT_DATE": "OEM session: {0}",
+  "OEM_FIRMWARE_VENDOR_MANUAL": "Use the manufacturer's instructions to verify compatibility, power, BitLocker and restart requirements: {0}",
+  "OEM_FIRMWARE_SELECT": "Select a candidate to open manufacturer support, or press Enter to return",
+  "OEM_DELL_SERVICE_DISABLED": "Dell Client Management Service is disabled. Dell Command Update was skipped.",
+  "OEM_DELL_INSTANCE_ACTIVE": "Another Dell Command Update instance is active. Dell Command Update was skipped."
 }

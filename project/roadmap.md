@@ -1,5 +1,18 @@
 > Current public release: **4.1.3**, published 3 November 2026 at 14:42:23 Europe/Rome after final signed MSI/ZIP VM acceptance. All nine public asset hashes verified. Website/API upload verified on 3 November at 14:53 Europe/Rome: eighteen pages and three API files byte-matched; production downloader/trust checks passed; [release evidence](MT-4.1.3-RELEASE-VERIFICATION.md). The 4.1.2 sections below are historical.
 
+## 17 dicembre 2026 — evidenze MT/DMT e hardware, sviluppo locale
+
+Estensione approvata del lavoro pianificato 4.1.4: [#36 esecuzione/log](https://github.com/Kraugh/maintenance-toolkit/issues/36), [#37 hardware](https://github.com/Kraugh/maintenance-toolkit/issues/37), coordinata con [DMT #3](https://github.com/Kraugh/DMT/issues/3). [Contratto](SESSION-TELEMETRY-AND-HARDWARE.md), [verifiche e prova locale](SESSION-TELEMETRY-LOCAL-VALIDATION.md).
+
+- [x] Implementazione locale degli esiti di tutti i moduli, cause WinGet, codici nativi, allegati log limitati/sanificati e invio finale al percorso InventoryShare esistente. Nessuna scrittura alla share operativa nei test.
+- [x] Implementazione locale slot RAM, salute/contatori storage disponibili e metadati eventi hardware, riusando CPU/RAM/dischi esistenti. Dato mancante diverso da sano; nessun test SMART attivo.
+- [x] Schema inventario 1.1 separato dal contratto 1.0 invariato; lettore DMT per entrambe le versioni, pannelli hardware/esecuzione e confronto storico senza migrazione DB.
+- [x] Test sintetici e importazione di due report generati da MT nel lettore DMT; vecchio e nuovo schema verificati separatamente.
+- [ ] Prova visiva locale con l'utente; hardware rappresentativo e SMB sotto identità di servizio prima di distribuzione. Aggiornare DMT prima dei produttori MT 1.1.
+- [ ] Completare gli altri criteri 4.1.4, conservazione/volumi operativi e gate finali MSI/ZIP/sito. Firma e nuova release attendono esplicitamente la prova locale. Nessuna issue chiusa sulla sola implementazione.
+
+Il ramo locale include il checkpoint home-handoff 45a773f già presente su GitHub; non è una release. La precedente lettura di M: resta interrotta per richiesta dell'utente, senza percentuali di diffusione WinGet definitive.
+
 ## Prossima release pianificata — 4.1.4 (17 novembre 2026)
 
 Stato: **requisiti approvati, sviluppo e validazione da completare**. [Piano](MT-4.1.4-PLAN.md), [decisioni](decisions.md#2026-11-17--mt-414-oem-manuale-e-avanzamento), [revisione issue](ISSUE-REVIEW-20261117.md). La stabile resta 4.1.3; nessun cambio di versione/feed o pacchetto in questa fase.

@@ -105,6 +105,7 @@ try {
             ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $env:MT_WINGET_EXCEPTION_STATUS_PATH -Encoding UTF8
         foreach ($Id in $ExceptionPolicy.excludedPackageIds) { Write-Main (Get-MTRuntimeText 'WINGET_EXCEPTION_ID' @($Id)) }
         if ($ExceptionPolicy.mode -eq 'block_module') {
+            $env:MT_MODULE_REASON='policy_blocked'
             $Detail=Get-MTRuntimeText 'WINGET_EXCEPTION_BLOCKED'
             Write-WarnLog $Detail $Module
             Set-ModuleResult (Get-MTRuntimeText 'MODULE_WINGET') 'WARN' $Detail
@@ -114,6 +115,7 @@ try {
     $Winget = Get-WingetCommand
 
     if (-not $Winget) {
+        $env:MT_MODULE_REASON='executable_unavailable'
         $UnavailableMessage = Get-MTRuntimeText "WINGET_NOT_FOUND"
         Write-Skip $UnavailableMessage $Module
         Set-ModuleResult `

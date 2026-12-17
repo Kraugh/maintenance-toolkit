@@ -826,6 +826,8 @@ function Invoke-MTToolkitSessionCore {
     $env:MT_SESSION = $SessionId
     $env:MT_SESSION_DIR = $SessionDir
     $env:MT_RESULT = Join-Path $SessionDir "module_result.json"
+    $env:MT_DEFER_INVENTORY_PUBLICATION='1'
+    $global:MTNativeProcessEvents=[Collections.Generic.List[object]]::new()
 
     Remove-Item Env:MT_INVENTORY_LOCAL_PATH -ErrorAction SilentlyContinue
     Remove-Item Env:MT_INVENTORY_REMOTE_PATH -ErrorAction SilentlyContinue
@@ -856,6 +858,8 @@ function Invoke-MTToolkitSessionCore {
 
     foreach ($Module in $Selected) {
         Remove-Item $env:MT_RESULT -Force -ErrorAction SilentlyContinue
+        Remove-Item Env:MT_MODULE_REASON -ErrorAction SilentlyContinue
+        $Code=9001
         $ModuleStart = Get-Date
 
         Write-Main ("{0}: {1}" -f (T "SESSION_START_MODULE"), $Module.Name)
@@ -888,6 +892,7 @@ function Invoke-MTToolkitSessionCore {
             }
         }
         catch {
+            $Code=9001
             Write-ErrorLog "$($Module.Name): $($_.Exception.Message)"
             Write-ErrorLog $_.InvocationInfo.PositionMessage
 
@@ -904,7 +909,11 @@ function Invoke-MTToolkitSessionCore {
 
         $Results.Add([pscustomobject]@{
             Module = $Module.Name
+            ModuleKey = $Module.Key
             Status = $Result.Status
+            ReasonCode = $(if($env:MT_MODULE_REASON){$env:MT_MODULE_REASON}elseif($Result.Status -eq 'ERROR'){'module_failed'}elseif($Result.Status -eq 'SKIP'){'module_skipped'}elseif($Result.Status -eq 'WARN'){'module_warning'}else{'completed'})
+            ExitCode = $Code
+            DurationMs = [long]((Get-Date)-$ModuleStart).TotalMilliseconds
             Duration = ((Get-Date) - $ModuleStart).ToString("hh\:mm\:ss")
             Detail = $Result.Detail
             RebootRequired = [bool]$Result.RebootRequired
@@ -1206,6 +1215,21 @@ $(T "INFO_THANKS")
         Where-Object LastWriteTime -lt (Get-Date).AddDays(-$Retention) |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
+    try {
+        $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal=[Security.Principal.WindowsPrincipal]::new($identity)
+        $execution=New-MTSessionExecutionEvidence -SessionId $SessionId -Started $Start -Ended $End -Catalog $Catalog -Selected $Selected -Results $Results.ToArray() -SessionPath $SessionDir -IncludeLogs (Get-IniBool $Config 'Reporting' 'IncludeSessionLogs' $true) -IsSystem $identity.IsSystem -IsElevated ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
+        $execution|ConvertTo-Json -Depth 20|Set-Content -LiteralPath (Join-Path $SessionDir 'execution.json') -Encoding UTF8
+        if($env:MT_INVENTORY_LOCAL_PATH){
+            Update-MTInventoryExecutionEvidence -Path $env:MT_INVENTORY_LOCAL_PATH -Execution $execution
+            $published=Publish-MTFinalInventoryEvidence -LocalPath $env:MT_INVENTORY_LOCAL_PATH -Destination $env:MT_INVENTORY_SHARE -SessionPath $SessionDir
+            if($published.status -eq 'warning'){throw $published.errorCode}
+        }
+    } catch {
+        $Warnings++
+        Write-WarnLog (T 'EVIDENCE_PUBLICATION_FAILED') 'JSON'
+    }
+    Remove-Item Env:MT_DEFER_INVENTORY_PUBLICATION -ErrorAction SilentlyContinue
     $Publication=Publish-MTSessionJson -SessionPath $SessionDir -Destination $JsonReportDestination
     if ($Publication.Status -eq 'WARN') {
         $Warnings++
